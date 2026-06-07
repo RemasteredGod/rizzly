@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { RZ, BearMark, FONT_UI, FONT_HAND, Mark } from '../brand';
 import { track } from '../analytics';
+import { RizzCard } from './RizzCard';
 
 const REPLIES = [
   "Okay that actually made me laugh. Dangerous combo — funny AND you text back fast. What are you doing Thursday?",
@@ -13,12 +14,19 @@ type Stage = 'idle' | 'loading' | 'done';
 export function DemoSection() {
   const [stage, setStage] = useState<Stage>('idle');
   const [copied, setCopied] = useState(-1);
+  const [scores, setScores] = useState<{ before: number; after: number } | null>(null);
 
   const generate = () => {
     if (stage === 'loading') return;
     track('demo_generate_click');
     setStage('loading');
-    setTimeout(() => setStage('done'), 1600);
+    setTimeout(() => {
+      setScores({
+        before: 22 + Math.floor(Math.random() * 16), // 22–37: dry texter
+        after: 90 + Math.floor(Math.random() * 8), // 90–97: main character
+      });
+      setStage('done');
+    }, 1600);
   };
 
   return (
@@ -109,10 +117,20 @@ export function DemoSection() {
                     </button>
                   </div>
                 ))}
+                {scores && (
+                  <>
+                    <div className="chat-divider" style={{ marginTop: 8 }}>
+                      <BearMark size={16} />
+                      your rizz glow-up
+                      <span className="chat-divider-line" />
+                    </div>
+                    <RizzCard before={scores.before} after={scores.after} />
+                  </>
+                )}
                 <button
                   className="btn-yellow full"
                   style={{ marginTop: 6, borderRadius: 14, padding: '14px' }}
-                  onClick={() => { setStage('idle'); }}
+                  onClick={() => { setStage('idle'); setScores(null); }}
                 >
                   Try another →
                 </button>
