@@ -1,60 +1,131 @@
 import { useEffect, useState } from 'react';
-import { RZ, BearMark, FONT_DISPLAY, FONT_UI } from '../brand';
+import {
+  RZ, FONT_DISPLAY, FONT_UI, FONT_HAND,
+  BearMark, Wordmark, RPill, RPrimaryButton,
+} from '../brand';
 import { track } from '../analytics';
 
 const SHARE_TEXT = 'just got my rizz report 🐻📈 rizzly.app';
 
-interface Metric { label: string; value: number; }
+const REPORT = {
+  score: 89,
+  grade: 'A-',
+  title: 'Smooth Operator',
+  quote: 'smooth. dangerously smooth.',
+  stats: [
+    { label: 'Opener', value: 84 },
+    { label: 'Wit', value: 95 },
+    { label: 'Confidence', value: 85 },
+    { label: 'Timing', value: 90 },
+  ],
+};
 
-// ── score → grade / tier / verdict ──────────────────────────────
-function grade(s: number): string {
-  if (s >= 97) return 'S';
-  if (s >= 93) return 'A+';
-  if (s >= 90) return 'A';
-  if (s >= 86) return 'A-';
-  if (s >= 80) return 'B+';
-  return 'B';
-}
-function tier(s: number): string {
-  if (s >= 95) return 'Elite Rizzler';
-  if (s >= 90) return 'Certified Rizzler';
-  if (s >= 85) return 'Smooth Operator';
-  return 'Rising Talent';
-}
-function verdict(s: number): string {
-  if (s >= 95) return 'elite. you could rizz your way out of anything.';
-  if (s >= 90) return 'you text back fast AND funny. lethal combo.';
-  if (s >= 85) return 'smooth. dangerously smooth.';
-  return 'the glow-up is real. keep going.';
+// ── Score donut ring (animated reveal) ──────────────────────────
+function ScoreRing({ score, shown }: { score: number; shown: boolean }) {
+  const size = 196, sw = 16, r = (size - sw) / 2;
+  const c = 2 * Math.PI * r;
+  const pct = Math.max(0, Math.min(100, score)) / 100;
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    let raf = 0;
+    const startT = performance.now();
+    const dur = 1100;
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - startT) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setDisplay(Math.round(score * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [score]);
+
+  return (
+    <div style={{ position: 'relative', width: size, height: size, margin: '6px auto 0' }}>
+      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
+        <defs>
+          <linearGradient id="rzRing" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={RZ.accent} />
+            <stop offset="100%" stopColor={RZ.accentDeep} />
+          </linearGradient>
+        </defs>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={RZ.accentSoft} strokeWidth={sw} />
+        <circle
+          cx={size / 2} cy={size / 2} r={r} fill="none"
+          stroke="url(#rzRing)" strokeWidth={sw} strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={shown ? c * (1 - pct) : c}
+          style={{ transition: 'stroke-dashoffset 1.1s cubic-bezier(.22,.7,.25,1)' }}
+        />
+      </svg>
+      <div style={{
+        position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center',
+      }}>
+        <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 64,
+          lineHeight: 0.9, color: RZ.text, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums' }}>
+          {display}
+        </span>
+        <span style={{ fontFamily: FONT_UI, fontSize: 11.5, fontWeight: 800,
+          letterSpacing: '0.12em', color: RZ.faint, textTransform: 'uppercase', marginTop: 4, whiteSpace: 'nowrap' }}>
+          / 100 rizz
+        </span>
+      </div>
+    </div>
+  );
 }
 
-// ── one-time randomized-but-impressive data ─────────────────────
-function makeData() {
-  const rnd = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1));
-  const metrics: Metric[] = [
-    { label: 'Opener', value: rnd(84, 97) },
-    { label: 'Wit', value: rnd(88, 99) },
-    { label: 'Confidence', value: rnd(82, 96) },
-    { label: 'Timing', value: rnd(85, 98) },
-  ];
-  const overall = Math.round(metrics.reduce((a, m) => a + m.value, 0) / metrics.length);
-  return { metrics, overall };
+function StatBar({ label, value, shown, delay }: { label: string; value: number; shown: boolean; delay: number }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <span style={{ width: 84, flexShrink: 0, fontFamily: FONT_UI, fontSize: 14, fontWeight: 700, color: RZ.muted }}>
+        {label}
+      </span>
+      <div style={{ flex: 1, height: 11, borderRadius: 999, background: RZ.accentSoft, overflow: 'hidden' }}>
+        <div style={{
+          width: shown ? `${value}%` : '0%', height: '100%', borderRadius: 999,
+          background: `linear-gradient(90deg, ${RZ.accent}, ${RZ.accentDeep})`,
+          transition: 'width 1s cubic-bezier(.22,.7,.25,1)', transitionDelay: `${delay}s`,
+        }} />
+      </div>
+      <span style={{ width: 30, flexShrink: 0, textAlign: 'right', fontFamily: FONT_DISPLAY,
+        fontWeight: 800, fontSize: 16, color: RZ.text, fontVariantNumeric: 'tabular-nums' }}>
+        {value}
+      </span>
+    </div>
+  );
 }
 
-// ── rounded-rect path fallback ──────────────────────────────────
+// ── geometric bear for the PNG (no emoji) ───────────────────────
+function drawBear(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, fill: string, face: string) {
+  const s = size / 100;
+  const circle = (px: number, py: number, rad: number, color: string) => {
+    ctx.beginPath(); ctx.fillStyle = color;
+    ctx.arc(x + px * s, y + py * s, rad * s, 0, Math.PI * 2); ctx.fill();
+  };
+  const ellipse = (px: number, py: number, rx: number, ry: number, color: string, alpha = 1) => {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.beginPath(); ctx.fillStyle = color;
+    ctx.ellipse(x + px * s, y + py * s, rx * s, ry * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  };
+  circle(27, 27, 15, fill); circle(73, 27, 15, fill);
+  circle(27, 27, 6.5, face); circle(73, 27, 6.5, face);
+  circle(50, 56, 35, fill);
+  ellipse(50, 67, 17, 13.5, face, 0.92);
+  circle(38, 50, 3.6, face); circle(62, 50, 3.6, face);
+  ellipse(50, 60, 4.6, 3.4, fill);
+}
+
 function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   if (typeof ctx.roundRect === 'function') { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
   ctx.beginPath();
   ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
 
-// ── PNG export (1080×1350) ──────────────────────────────────────
-async function renderCard(overall: number, metrics: Metric[]): Promise<Blob | null> {
+async function renderCard(): Promise<Blob | null> {
   const W = 1080, H = 1350;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -66,125 +137,93 @@ async function renderCard(overall: number, metrics: Metric[]): Promise<Blob | nu
 
   // background
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#fffdf7'); bg.addColorStop(0.55, '#fdf7ec'); bg.addColorStop(1, '#f0e6cd');
+  bg.addColorStop(0, '#fffaf0'); bg.addColorStop(1, '#fdf4e2');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
   // card
   const m = 56;
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = 'rgba(31,27,22,0.10)'; ctx.lineWidth = 3;
-  rr(ctx, m, m, W - m * 2, H - m * 2, 52); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fffdf8';
+  ctx.strokeStyle = RZ.line; ctx.lineWidth = 3;
+  rr(ctx, m, m, W - m * 2, H - m * 2, 48); ctx.fill(); ctx.stroke();
 
-  // header
+  // header: geometric bear + wordmark + pill
+  drawBear(ctx, m + 50, 110, 58, RZ.accent, RZ.text);
   ctx.textAlign = 'left';
   ctx.fillStyle = RZ.text;
-  ctx.font = `800 46px ${FONT_DISPLAY}`;
-  ctx.fillText('🐻 Rizzly', m + 56, 168);
+  ctx.font = `800 52px ${FONT_DISPLAY}`;
+  ctx.fillText('Rizzly', m + 130, 158);
+  ctx.fillStyle = RZ.accent; ctx.fillText('.', m + 130 + ctx.measureText('Rizzly').width, 158);
+  // pill
   ctx.textAlign = 'right';
   ctx.fillStyle = RZ.accentDeep;
-  ctx.font = `800 30px ${FONT_UI}`;
-  ctx.fillText('RIZZ REPORT', W - m - 56, 160);
+  ctx.font = `800 28px ${FONT_UI}`;
+  ctx.fillText('RIZZ REPORT', W - m - 50, 150);
 
-  // ── gauge ──
-  const gcx = cx, gcy = 480, r = 170, lw = 40;
+  // ring
+  const gcx = cx, gcy = 430, r = 150, lw = 28;
   ctx.lineCap = 'round';
-  // track
-  ctx.beginPath();
-  ctx.strokeStyle = '#f0e6cd'; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.strokeStyle = RZ.accentSoft; ctx.lineWidth = lw;
   ctx.arc(gcx, gcy, r, 0, Math.PI * 2); ctx.stroke();
-  // progress
-  const start = -Math.PI / 2;
-  const end = start + (overall / 100) * Math.PI * 2;
+  const start = -Math.PI / 2, end = start + (REPORT.score / 100) * Math.PI * 2;
   const grad = ctx.createLinearGradient(gcx - r, gcy - r, gcx + r, gcy + r);
-  grad.addColorStop(0, '#ffce4d'); grad.addColorStop(1, '#1f9d63');
-  ctx.beginPath();
-  ctx.strokeStyle = grad; ctx.lineWidth = lw;
+  grad.addColorStop(0, RZ.accent); grad.addColorStop(1, RZ.accentDeep);
+  ctx.beginPath(); ctx.strokeStyle = grad; ctx.lineWidth = lw;
   ctx.arc(gcx, gcy, r, start, end); ctx.stroke();
-  // center number
   ctx.textAlign = 'center';
-  ctx.fillStyle = RZ.text;
-  ctx.font = `800 150px ${FONT_DISPLAY}`;
-  ctx.fillText(String(overall), gcx, gcy + 36);
-  ctx.fillStyle = RZ.faint;
-  ctx.font = `800 34px ${FONT_UI}`;
-  ctx.fillText('/ 100 RIZZ', gcx, gcy + 96);
+  ctx.fillStyle = RZ.text; ctx.font = `800 130px ${FONT_DISPLAY}`;
+  ctx.fillText(String(REPORT.score), gcx, gcy + 34);
+  ctx.fillStyle = RZ.faint; ctx.font = `800 28px ${FONT_UI}`;
+  ctx.fillText('/ 100 RIZZ', gcx, gcy + 90);
 
-  // grade + tier
-  ctx.fillStyle = RZ.accentDeep;
-  ctx.font = `800 58px ${FONT_DISPLAY}`;
-  ctx.fillText(`${grade(overall)} · ${tier(overall)}`, cx, 760);
+  // grade chip + title
+  const chip = 64, chipX = cx - 190, chipY = 650;
+  ctx.fillStyle = RZ.accent; rr(ctx, chipX, chipY, chip, chip, 18); ctx.fill();
+  ctx.fillStyle = RZ.onAccent; ctx.font = `800 30px ${FONT_DISPLAY}`; ctx.textAlign = 'center';
+  ctx.fillText(REPORT.grade, chipX + chip / 2, chipY + chip / 2 + 11);
+  ctx.textAlign = 'left'; ctx.fillStyle = RZ.accentDeep; ctx.font = `800 40px ${FONT_DISPLAY}`;
+  ctx.fillText(REPORT.title, chipX + chip + 22, chipY + chip / 2 + 14);
 
-  // ── metric bars ──
-  const bx = m + 70, bw = W - (m + 70) * 2;
-  let by = 850;
-  metrics.forEach((mt) => {
-    ctx.textAlign = 'left';
-    ctx.fillStyle = RZ.muted;
-    ctx.font = `800 30px ${FONT_UI}`;
-    ctx.fillText(mt.label, bx, by - 16);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = RZ.text;
-    ctx.font = `800 30px ${FONT_DISPLAY}`;
-    ctx.fillText(String(mt.value), bx + bw, by - 16);
-    // track
-    ctx.fillStyle = '#f0e6cd';
-    rr(ctx, bx, by, bw, 18, 9); ctx.fill();
-    // fill
-    ctx.fillStyle = RZ.accent;
-    rr(ctx, bx, by, (bw * mt.value) / 100, 18, 9); ctx.fill();
-    by += 78;
+  // stat bars
+  const bx = m + 70, bw = W - (m + 70) * 2; let by = 800;
+  REPORT.stats.forEach((st) => {
+    ctx.textAlign = 'left'; ctx.fillStyle = RZ.muted; ctx.font = `700 30px ${FONT_UI}`;
+    ctx.fillText(st.label, bx, by - 14);
+    ctx.textAlign = 'right'; ctx.fillStyle = RZ.text; ctx.font = `800 30px ${FONT_DISPLAY}`;
+    ctx.fillText(String(st.value), bx + bw, by - 14);
+    ctx.fillStyle = RZ.accentSoft; rr(ctx, bx, by, bw, 16, 8); ctx.fill();
+    const fg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+    fg.addColorStop(0, RZ.accent); fg.addColorStop(1, RZ.accentDeep);
+    ctx.fillStyle = fg; rr(ctx, bx, by, (bw * st.value) / 100, 16, 8); ctx.fill();
+    by += 76;
   });
 
-  // verdict
-  ctx.textAlign = 'center';
-  ctx.fillStyle = RZ.text;
-  ctx.font = `700 italic 34px ${FONT_UI}`;
-  ctx.fillText(`“${verdict(overall)}”`, cx, by + 40);
+  // quote (handwritten)
+  ctx.textAlign = 'center'; ctx.fillStyle = RZ.text;
+  ctx.font = `700 50px ${FONT_HAND}`;
+  ctx.fillText(`“${REPORT.quote}”`, cx, by + 44);
 
   // footer
-  ctx.fillStyle = RZ.muted;
-  ctx.font = `700 30px ${FONT_UI}`;
-  ctx.fillText('🐻 rizzly.app · never get left on read', cx, H - m - 40);
+  drawBear(ctx, cx - 130, H - m - 78, 30, RZ.accent, RZ.text);
+  ctx.textAlign = 'left'; ctx.fillStyle = RZ.muted; ctx.font = `700 28px ${FONT_UI}`;
+  ctx.fillText('rizzly.app · never get left on read', cx - 88, H - m - 54);
 
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png', 0.95));
 }
 
 export function RizzScoreCard() {
-  // generate data once
-  const [{ metrics, overall }] = useState(makeData);
-  const [display, setDisplay] = useState(0);
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  // count-up + reveal animation
   useEffect(() => {
     const raf = requestAnimationFrame(() => setShown(true));
     return () => cancelAnimationFrame(raf);
   }, []);
-  useEffect(() => {
-    let raf = 0;
-    const startT = performance.now();
-    const dur = 1100;
-    const tick = (t: number) => {
-      const p = Math.min(1, (t - startT) / dur);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setDisplay(Math.round(overall * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [overall]);
-
-  // gauge geometry
-  const R = 78;
-  const C = 2 * Math.PI * R;
-  const offset = shown ? C * (1 - overall / 100) : C;
 
   const handleShare = async () => {
     setBusy(true);
-    track('rizz_report_share_click', { overall });
+    track('rizz_report_share_click', { score: REPORT.score });
     try {
-      const blob = await renderCard(overall, metrics);
+      const blob = await renderCard();
       if (!blob) throw new Error('render failed');
       const file = new File([blob], 'my-rizz-report.png', { type: 'image/png' });
       const nav = navigator as Navigator & { canShare?: (d?: ShareData) => boolean };
@@ -205,74 +244,60 @@ export function RizzScoreCard() {
   };
 
   return (
-    <div className="rzc-wrap fade-up">
-      <div className="rzc">
-        <div className="rzc-head">
-          <div className="rzc-brand">
-            <BearMark size={20} />
-            <span>Rizzly</span>
+    <div className="fade-up">
+      {/* the shareable card */}
+      <div style={{
+        borderRadius: 24, background: 'linear-gradient(180deg, #fffaf0, #fdf4e2)',
+        border: `1px solid ${RZ.line}`, padding: '22px 20px 20px',
+        boxShadow: '0 4px 0 rgba(31,27,22,0.05), 0 28px 56px -32px rgba(60,45,15,0.45)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+            <BearMark size={26} />
+            <Wordmark size={19} />
           </div>
-          <span className="rzc-tag">rizz report</span>
+          <RPill>rizz report</RPill>
         </div>
 
-        <div className="rzc-gauge">
-          <svg viewBox="0 0 180 180" width="180" height="180">
-            <defs>
-              <linearGradient id="rzcg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#ffce4d" />
-                <stop offset="100%" stopColor="#1f9d63" />
-              </linearGradient>
-            </defs>
-            <circle cx="90" cy="90" r={R} fill="none" stroke="#f0e6cd" strokeWidth="16" />
-            <circle
-              cx="90" cy="90" r={R} fill="none"
-              stroke="url(#rzcg)" strokeWidth="16" strokeLinecap="round"
-              strokeDasharray={C}
-              strokeDashoffset={offset}
-              transform="rotate(-90 90 90)"
-              style={{ transition: 'stroke-dashoffset 1.1s cubic-bezier(.22,.7,.25,1)' }}
-            />
-          </svg>
-          <div className="rzc-gauge-center">
-            <span className="rzc-score">{display}</span>
-            <span className="rzc-outof">/ 100 rizz</span>
-          </div>
+        <ScoreRing score={REPORT.score} shown={shown} />
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 11, marginTop: 18 }}>
+          <div style={{
+            width: 46, height: 46, borderRadius: 14, flexShrink: 0,
+            background: `linear-gradient(180deg, ${RZ.accent}, ${RZ.accentDeep})`,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 19, color: RZ.onAccent,
+            boxShadow: `0 3px 0 ${RZ.shadow}`,
+          }}>{REPORT.grade}</div>
+          <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 22,
+            letterSpacing: '-0.03em', color: RZ.accentDeep, whiteSpace: 'nowrap' }}>{REPORT.title}</span>
         </div>
 
-        <div className="rzc-tier">
-          <span className="rzc-grade">{grade(overall)}</span>
-          {tier(overall)}
-        </div>
-
-        <div className="rzc-metrics">
-          {metrics.map((mt, i) => (
-            <div className="rzc-metric" key={mt.label}>
-              <span className="rzc-metric-label">{mt.label}</span>
-              <div className="rzc-bar">
-                <div
-                  className="rzc-bar-fill"
-                  style={{
-                    width: shown ? `${mt.value}%` : '0%',
-                    transitionDelay: `${0.15 + i * 0.1}s`,
-                  }}
-                />
-              </div>
-              <span className="rzc-metric-val">{mt.value}</span>
-            </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 24 }}>
+          {REPORT.stats.map((s, i) => (
+            <StatBar key={s.label} label={s.label} value={s.value} shown={shown} delay={0.15 + i * 0.1} />
           ))}
         </div>
 
-        <div className="rzc-verdict">“{verdict(overall)}”</div>
+        <div style={{ height: 1, background: RZ.lineSoft, margin: '22px 0 0' }} />
+        <p style={{ margin: '16px 0 0', textAlign: 'center', fontFamily: FONT_HAND,
+          fontWeight: 700, fontSize: 22, color: RZ.text, lineHeight: 1.12 }}>
+          “{REPORT.quote}”
+        </p>
 
-        <div className="rzc-foot">
-          <BearMark size={15} />
-          rizzly.app · never get left on read
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 22 }}>
+          <BearMark size={16} />
+          <span style={{ fontFamily: FONT_UI, fontSize: 11.5, fontWeight: 700, color: RZ.muted, whiteSpace: 'nowrap' }}>
+            rizzly.app · never get left on read
+          </span>
         </div>
       </div>
 
-      <button className="btn-yellow full" onClick={handleShare} disabled={busy} style={{ marginTop: 12 }}>
-        {busy ? 'building your report…' : 'Share my rizz report 📲'}
-      </button>
+      <div style={{ marginTop: 18 }}>
+        <RPrimaryButton onClick={handleShare}>
+          {busy ? 'building your report…' : 'Share my rizz report'}
+        </RPrimaryButton>
+      </div>
     </div>
   );
 }
