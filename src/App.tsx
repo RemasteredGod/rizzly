@@ -59,7 +59,7 @@ export default function App() {
       <Footer />
 
       {/* Sticky mobile CTA bar */}
-      <div className={`sticky-bar${showStickyBar && ws.status !== 'success' && ws.status !== 'check_email' ? ' show' : ''}`}>
+      <div className={`sticky-bar${showStickyBar && ws.status !== 'success' ? ' show' : ''}`}>
         <button className="btn-yellow full lg" onClick={scrollToForm}>
           Get my early access 🐻
         </button>

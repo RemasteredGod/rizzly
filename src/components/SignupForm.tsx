@@ -13,6 +13,7 @@ interface SignupFormProps {
 export function SignupForm({ ws, onSubmit, size = 'normal', ctaLabel = 'Get my early access 🐻' }: SignupFormProps) {
   const [email, setEmail] = useState('');
   const [touched, setTouched] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
   const showErr = touched && !valid && ws.status !== 'loading';
@@ -23,7 +24,8 @@ export function SignupForm({ ws, onSubmit, size = 'normal', ctaLabel = 'Get my e
     onSubmit(email);
   };
 
-  if (ws.status === 'success' || ws.status === 'check_email') {
+  if (ws.status === 'success') {
+    const refUrl = `${window.location.origin}/r/${ws.referralCode}`;
     return (
       <div className="success-box fade-up">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -37,15 +39,31 @@ export function SignupForm({ ws, onSubmit, size = 'normal', ctaLabel = 'Get my e
           </div>
           <div>
             <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: size === 'large' ? 20 : 17 }}>
-              {ws.status === 'check_email' ? 'Check your email 📬' : "You're on the list!"}
+              You're on the list!
             </div>
             <div style={{ fontSize: 13, color: RZ.muted, marginTop: 2 }}>
-              {ws.status === 'success' ? (
-                <>Spot #{fmt(ws.position)} · We'll email <strong style={{ color: RZ.text }}>{ws.email}</strong> at launch.</>
-              ) : (
-                <>We sent a magic link to <strong style={{ color: RZ.text }}>{ws.email}</strong>. Tap it to lock in your spot.</>
-              )}
+              Spot #{fmt(ws.position)} · We'll email <strong style={{ color: RZ.text }}>{ws.email}</strong> at launch.
             </div>
+          </div>
+        </div>
+
+        <div>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: RZ.muted, marginBottom: 8 }}>
+            ⚡ Skip the line — invite 3 friends, jump 1,000 spots
+          </div>
+          <div className="success-row">
+            <div className="ref-link-box">{refUrl}</div>
+            <button
+              className={`copy-ref-btn${copied ? ' done' : ''}`}
+              onClick={() => {
+                navigator.clipboard.writeText(refUrl).catch(() => {});
+                setCopied(true);
+                track('referral_copy');
+                setTimeout(() => setCopied(false), 1800);
+              }}
+            >
+              {copied ? '✓ Copied' : 'Copy'}
+            </button>
           </div>
         </div>
       </div>

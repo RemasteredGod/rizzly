@@ -19,11 +19,21 @@ A mobile-first pre-launch marketing website. Visitors discover Rizzly, try a liv
 | **Final CTA** | Repeated email form, bottom of page |
 | **Footer** | Logo, Privacy / Terms / Contact links |
 
+## Domain
+
+- **Site:** `rizzly.live` (Cloudflare Pages)
+- **API:** `api.rizzly.live` (Cloudflare Tunnel → VPS)
+- **Email return-path:** `send.rizzly.live`
+- **Email tracking:** `track.rizzly.live`
+- **Referral links:** `rizzly.live/r/:code`
+
 ## Stack
 
 - React 18 + TypeScript + Vite
 - PostHog (event analytics)
-- Cloudflare Pages (static hosting) + Cloudflare Web Analytics
+- Cloudflare Pages (static hosting) + Cloudflare Tunnel (API) + Cloudflare WAF
+- Supabase (Postgres database)
+- Resend (transactional email — domain: `rizzly.live`, tracking subdomain: `track`)
 - Google Fonts: Bricolage Grotesque · Hanken Grotesk · Caveat
 
 ## Design system
@@ -77,15 +87,31 @@ Open [http://localhost:5173](http://localhost:5173).
 
 ## Environment variables
 
+### Frontend (this repo — `.env`)
+
 Copy `.env.example` to `.env`:
 
 ```
-VITE_API_URL=https://api.yourdomain.com       # Backend API base URL
-VITE_POSTHOG_KEY=your_key_here
-VITE_POSTHOG_HOST=https://app.posthog.com
+VITE_API_URL=https://api.rizzly.live
+VITE_SUPABASE_URL=https://wdceexstosrjrgapwprt.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+VITE_POSTHOG_KEY=phc_...
+VITE_POSTHOG_HOST=https://us.i.posthog.com
 ```
 
-When `VITE_API_URL` is not set, signups simulate a response locally (dev mode).
+`VITE_` vars are bundled into public JS — never put secrets here. When `VITE_API_URL` is unset, signups simulate a response locally.
+
+### Backend (server — `~/rizzly-api/.env`)
+
+```
+SUPABASE_URL=https://wdceexstosrjrgapwprt.supabase.co
+SUPABASE_SERVICE_KEY=<service_role key — Supabase → Settings → API>
+RESEND_API_KEY=<from resend.com → API Keys>
+FROM_EMAIL=hi@rizzly.live
+PORT=3001
+```
+
+These are server-side secrets and must never be committed to the repo.
 
 ## Backend API
 
@@ -120,4 +146,36 @@ const LAUNCH_TARGET = new Date('2026-06-15T17:00:00').getTime();
 
 ## Deployment
 
-Deploy `dist/` to Cloudflare Pages after `npm run build`. The site is fully static — no server-side rendering needed.
+### Frontend (Cloudflare Pages)
+
+```bash
+npm run build
+npx wrangler pages deploy dist --project-name rizzly
+```
+
+Set in Pages dashboard environment variables:
+```
+VITE_API_URL=https://api.rizzly.live
+VITE_POSTHOG_KEY=...
+```
+
+### Backend (VPS via Cloudflare Tunnel)
+
+```bash
+# On server
+pm2 start index.js --name rizzly-api
+pm2 save
+
+# Tunnel
+sudo systemctl start cloudflared
+```
+
+Tunnel routes `api.rizzly.live` → `localhost:3001`. No open ports on the server.
+
+### Email (Resend)
+
+Domain `rizzly.live` verified in Resend with:
+- Return-path subdomain: `send`
+- Tracking subdomain: `track`
+
+From address: `hi@rizzly.live`
