@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { RZ, BearMark, FONT_UI, FONT_HAND, Mark } from '../brand';
 import { track } from '../analytics';
+import { RizzScoreCard } from './RizzScoreCard';
 
 const REPLIES = [
   "low bar but i'll take it 😂 ok real question — what's something you're way too competitive about?",
@@ -109,6 +110,12 @@ export function DemoSection() {
                     </button>
                   </div>
                 ))}
+                <div className="chat-divider" style={{ marginTop: 10 }}>
+                  <BearMark size={16} />
+                  your rizz report
+                  <span className="chat-divider-line" />
+                </div>
+                <RizzScoreCard />
               </div>
             )}
           </div>
