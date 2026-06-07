@@ -12,7 +12,10 @@ export function Footer() {
           <div className="footer-links">
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
-            <a href="mailto:hi@rizzly.app">Contact</a>
+            <a href="/refunds">Refunds</a>
+            <a href="/delete">Delete my data</a>
+            <a href="/cookies">Cookies</a>
+            <a href="mailto:hi@rizzly.live">Contact</a>
           </div>
           <div className="footer-copy">
             🔒 Private · No spam · Unsubscribe anytime

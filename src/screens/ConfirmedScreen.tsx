@@ -78,7 +78,7 @@ export function ConfirmedScreen({ email, onContinue }: ConfirmedScreenProps) {
         </div>
         <p style={{ margin: '6px 0 14px', fontSize: 14, fontFamily: FONT_UI,
           fontWeight: 500, color: RZ.muted, lineHeight: 1.45 }}>
-          Invite 3 friends and jump <Mark>1,000 spots</Mark> toward day-one access.
+          Invite 3 friends and jump <Mark>to the top spot</Mark> toward day-one access.
         </p>
         <div style={{ display: 'flex', gap: 8 }}>
           <div style={{

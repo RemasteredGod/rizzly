@@ -26,14 +26,14 @@ export async function signupWaitlist(email: string): Promise<SignupResult> {
   return res.json() as Promise<SignupResult>;
 }
 
-export async function fetchCount(): Promise<number> {
-  if (!BASE) return 4213;
+export async function fetchCount(): Promise<number | null> {
+  if (!BASE) return null;
   try {
     const res = await fetch(`${BASE}/api/count`);
-    if (!res.ok) return 4213;
+    if (!res.ok) return null;
     const data = await res.json() as { count: number };
     return data.count;
   } catch {
-    return 4213;
+    return null;
   }
 }

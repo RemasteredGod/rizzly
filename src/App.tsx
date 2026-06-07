@@ -14,7 +14,7 @@ import { Footer } from './components/Footer';
 
 export default function App() {
   const { ws, submit } = useWaitlist();
-  const [count, setCount] = useState(4213);
+  const [count, setCount] = useState<number | null>(null);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const heroFormRef = useRef<HTMLDivElement>(null);
 
@@ -48,7 +48,7 @@ export default function App() {
       <Nav count={count} onCTA={scrollToForm} />
 
       <main>
-        <Hero ws={ws} onSubmit={submit} formRef={heroFormRef} />
+        <Hero ws={ws} onSubmit={submit} formRef={heroFormRef} count={count} />
         <DemoSection />
         <Features />
         <Proof />

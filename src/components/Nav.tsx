@@ -2,7 +2,7 @@ import { BearMark, Wordmark, RZ, FONT_UI, hexA } from '../brand';
 import { track } from '../analytics';
 
 interface NavProps {
-  count: number;
+  count: number | null;
   onCTA: () => void;
 }
 export function Nav({ count, onCTA }: NavProps) {
@@ -16,7 +16,8 @@ export function Nav({ count, onCTA }: NavProps) {
           </a>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            {/* live count pill — desktop only */}
+            {/* live count pill — desktop only, shown once the real count loads */}
+            {count != null && (
             <div style={{
               display: 'flex', alignItems: 'center', gap: 7,
               background: hexA(RZ.accent, 0.10),
@@ -28,6 +29,7 @@ export function Nav({ count, onCTA }: NavProps) {
               <span style={{ width: 6, height: 6, borderRadius: 999, background: RZ.accent, animation: 'rzpulse 2s ease-in-out infinite', display: 'inline-block' }} />
               {count.toLocaleString()} on the list
             </div>
+            )}
 
             <button
               className="btn-yellow"
