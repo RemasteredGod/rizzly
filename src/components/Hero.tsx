@@ -6,7 +6,7 @@ import {
 import { SignupForm } from './SignupForm';
 import type { WaitlistStatus } from '../hooks/useWaitlist';
 
-const LAUNCH_TARGET = new Date('2026-06-15T17:00:00').getTime();
+const LAUNCH_TARGET = new Date('2026-06-21T17:00:00').getTime();
 
 function Countdown() {
   const [now, setNow] = useState(Date.now());
@@ -49,8 +49,9 @@ interface HeroProps {
   ws: WaitlistStatus;
   onSubmit: (email: string) => void;
   formRef: React.RefObject<HTMLDivElement | null>;
+  count: number | null;
 }
-export function Hero({ ws, onSubmit, formRef }: HeroProps) {
+export function Hero({ ws, onSubmit, formRef, count }: HeroProps) {
   return (
     <section className="hero" style={{ padding: '52px 0 72px' }}>
       <div className="container">
@@ -96,9 +97,11 @@ export function Hero({ ws, onSubmit, formRef }: HeroProps) {
               <AvatarStack ring={RZ.bg} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                 <StatStars rating={4.9} />
+                {count != null && (
                 <span style={{ fontFamily: FONT_UI, fontSize: 12.5, fontWeight: 700, color: RZ.muted }}>
-                  <span style={{ color: RZ.text }}>4,000+ overthinkers</span> already joined
+                  <span style={{ color: RZ.text }}>{count.toLocaleString()}</span> overthinkers already joined
                 </span>
+                )}
               </div>
             </div>
 

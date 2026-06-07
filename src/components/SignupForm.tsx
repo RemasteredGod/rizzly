@@ -49,7 +49,7 @@ export function SignupForm({ ws, onSubmit, size = 'normal', ctaLabel = 'Get my e
 
         <div>
           <div style={{ fontSize: 12.5, fontWeight: 700, color: RZ.muted, marginBottom: 8 }}>
-            ⚡ Skip the line — invite 3 friends, jump 1,000 spots
+            ⚡ Skip the line — invite 3 friends, jump to the top spot
           </div>
           <div className="success-row">
             <div className="ref-link-box">{refUrl}</div>

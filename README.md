@@ -17,23 +17,22 @@ A mobile-first pre-launch marketing website. Visitors discover Rizzly, try a liv
 | **Proof** | 3 beta tester quotes + 4.9★ stat |
 | **FAQ** | Waitlist-focused Q&A |
 | **Final CTA** | Repeated email form, bottom of page |
-| **Footer** | Logo, Privacy / Terms / Contact links |
+| **Footer** | Logo, legal links (Privacy / Terms / Refunds / Delete my data / Cookies) + Contact |
 
 ## Domain
 
-- **Site:** `rizzly.live` (Cloudflare Pages)
+- **Site:** `rizzly.live` (served by `serve` via PM2 on the VPS, behind Cloudflare Tunnel)
 - **API:** `api.rizzly.live` (Cloudflare Tunnel → VPS)
 - **Email return-path:** `send.rizzly.live`
-- **Email tracking:** `track.rizzly.live`
+- **Email open/click tracking:** disabled (removed the tracking pixel + link rewriting to improve inbox placement on a new domain)
 - **Referral links:** `rizzly.live/r/:code`
 
 ## Stack
 
 - React 18 + TypeScript + Vite
 - PostHog (event analytics)
-- Cloudflare Pages (static hosting) + Cloudflare Tunnel (API) + Cloudflare WAF
-- Supabase (Postgres database)
-- Resend (transactional email — domain: `rizzly.live`, tracking subdomain: `track`)
+- Static hosting via `serve` (PM2) behind Cloudflare Tunnel; Supabase (Postgres database)
+- Resend (transactional email — domain: `rizzly.live`; open/click tracking disabled)
 - Google Fonts: Bricolage Grotesque · Hanken Grotesk · Caveat
 
 ## Design system
@@ -141,23 +140,49 @@ Recommended: Cloudflare WAF rate limiting on `POST /api/waitlist` (e.g. 5 req / 
 Edit `LAUNCH_TARGET` in `src/components/Hero.tsx`:
 
 ```ts
-const LAUNCH_TARGET = new Date('2026-06-15T17:00:00').getTime();
+const LAUNCH_TARGET = new Date('2026-06-21T17:00:00').getTime();
 ```
 
 ## Deployment
 
-### Frontend (Cloudflare Pages)
+### Frontend (VPS — `serve` via PM2 behind Cloudflare Tunnel)
 
 ```bash
-npm run build
-npx wrangler pages deploy dist --project-name rizzly
+npm run build                                   # outputs to dist/
+pm2 start "serve /home/<user>/rizzly/dist -l 3000" --name rizzly-frontend
+pm2 save
 ```
 
-Set in Pages dashboard environment variables:
+Routing is controlled by `public/serve.json` (copied into `dist/` on build):
+
+```jsonc
+{
+  "cleanUrls": true,                            // /privacy resolves to /privacy.html
+  "rewrites": [
+    { "source": "/r/:code", "destination": "/index.html" }  // referral links → SPA
+  ]
+}
 ```
-VITE_API_URL=https://api.rizzly.live
-VITE_POSTHOG_KEY=...
-```
+
+> Do **not** run `serve` with `-s` (single mode): it rewrites every clean URL to
+> `index.html`, which breaks the static legal pages. `cleanUrls` + the targeted
+> `/r/:code` rewrite is the correct setup.
+
+The Cloudflare Tunnel routes `rizzly.live` / `www.rizzly.live` → `localhost:3000`
+and `api.rizzly.live` → `localhost:3001`.
+
+### Legal pages
+
+Static pages live in `public/` and are served at clean URLs (required before
+Play Store submission):
+
+| URL | File |
+|-----|------|
+| `/privacy` | `public/privacy.html` |
+| `/terms` | `public/terms.html` |
+| `/refunds` | `public/refunds.html` |
+| `/delete` | `public/delete.html` |
+| `/cookies` | `public/cookies.html` |
 
 ### Backend (VPS via Cloudflare Tunnel)
 
@@ -176,6 +201,7 @@ Tunnel routes `api.rizzly.live` → `localhost:3001`. No open ports on the serve
 
 Domain `rizzly.live` verified in Resend with:
 - Return-path subdomain: `send`
-- Tracking subdomain: `track`
+- Open/click tracking: **disabled** (tracking pixel + link rewriting removed to
+  improve inbox placement while the domain builds sending reputation)
 
 From address: `hi@rizzly.live`

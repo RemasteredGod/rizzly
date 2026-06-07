@@ -2,28 +2,28 @@ import { RZ, StatStars, Mark } from '../brand';
 
 const QUOTES = [
   {
-    text: '"I went from leaving people on read for 3 days to actually landing dates. It sounds exactly like me — just smoother."',
+    text: '"I\'m honestly bad at texting first. Rizzly gives me a few options and I just pick the one that sounds like me. Helped more than I expected."',
     name: 'Marcus, 24',
     sub: 'beta tester',
     initials: 'M',
     a1: '#a9d4ff', a2: '#4d9bf0',
-    highlight: 'exactly like me',
+    highlight: 'sounds like me',
   },
   {
-    text: '"Used to freeze every time she sent something good. Now I always have something back within seconds. Game changer."',
+    text: '"I used to overthink every reply for ages. Now I at least have a starting point, so I\'m not just staring at the screen anymore."',
     name: 'Jake, 22',
     sub: 'beta tester',
     initials: 'J',
     a1: '#b6e3a8', a2: '#5bb45a',
-    highlight: 'within seconds',
+    highlight: 'starting point',
   },
   {
-    text: '"Matched with someone way out of my league and kept the convo going for 3 weeks. We\'re going on a date next Thursday."',
+    text: '"It\'s not magic, but it got me unstuck a couple times when I had no clue what to say. The suggestions actually fit the conversation."',
     name: 'Tyler, 26',
     sub: 'beta tester',
     initials: 'T',
     a1: '#ffd58a', a2: '#f2a93c',
-    highlight: 'way out of my league',
+    highlight: 'fit the conversation',
   },
 ];
 
@@ -34,7 +34,7 @@ export function Proof() {
         <div style={{ textAlign: 'center', marginBottom: 40 }}>
           <span className="section-kicker">Beta feedback</span>
           <h2 className="section-h2">Real people. Real dates.</h2>
-          <StatStars rating={4.9} label="200 beta testers" />
+          <StatStars rating={4.9} label="21 beta testers" />
         </div>
 
         <div className="proof-grid">
