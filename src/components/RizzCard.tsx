@@ -9,9 +9,7 @@ interface RizzCardProps {
   after: number;
 }
 
-const CAPTION =
-  'my texting just got a glow-up 📈 rizz-check yourself free → rizzly.app  ' +
-  '#rizz #rizzly #rizzcheck #dating #datingtips #texting';
+const SHARE_TEXT = 'my texting just got a glow-up 📈 — rizzly.app';
 
 // ── tiers ───────────────────────────────────────────────────────
 function tier(score: number): string {
@@ -159,7 +157,6 @@ async function renderCard(before: number, after: number): Promise<Blob | null> {
 
 export function RizzCard({ before, after }: RizzCardProps) {
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
   const delta = Math.max(0, after - before);
 
   const handleShare = async () => {
@@ -178,7 +175,7 @@ export function RizzCard({ before, after }: RizzCardProps) {
         await nav.share({
           files: [file],
           title: 'My Rizz glow-up',
-          text: CAPTION,
+          text: SHARE_TEXT,
         });
       } else {
         // Desktop fallback: download the PNG
@@ -196,13 +193,6 @@ export function RizzCard({ before, after }: RizzCardProps) {
     } finally {
       setBusy(false);
     }
-  };
-
-  const handleCopyCaption = () => {
-    navigator.clipboard?.writeText(CAPTION).catch(() => {});
-    setCopied(true);
-    track('rizz_card_caption_copy');
-    setTimeout(() => setCopied(false), 1600);
   };
 
   return (
@@ -242,12 +232,9 @@ export function RizzCard({ before, after }: RizzCardProps) {
         <button className="btn-yellow full" onClick={handleShare} disabled={busy}>
           {busy ? 'building your card…' : 'Share my glow-up 📲'}
         </button>
-        <button className="rizz-copy-cap" onClick={handleCopyCaption}>
-          {copied ? '✓ caption copied' : 'copy TikTok caption'}
-        </button>
       </div>
       <p className="rizz-card-hint">
-        Post it on TikTok with the sound. Every share is a free ad. 🐻
+        Save your card and post it anywhere. 🐻
       </p>
     </div>
   );

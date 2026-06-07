@@ -422,13 +422,6 @@ section { padding: var(--pad-section) 0; }
   border-top: 1px solid var(--line); padding-top: 12px;
 }
 .rizz-card-actions { display: flex; flex-direction: column; gap: 8px; }
-.rizz-copy-cap {
-  cursor: pointer; background: transparent; border: 1.5px solid var(--line);
-  border-radius: 12px; padding: 11px; font-family: "Hanken Grotesk", sans-serif;
-  font-size: 13.5px; font-weight: 800; color: var(--muted);
-  transition: all .15s;
-}
-.rizz-copy-cap:hover { background: var(--surface2); color: var(--ink); }
 .rizz-card-hint {
   font-size: 12px; font-weight: 600; color: var(--faint);
   text-align: center; line-height: 1.5;

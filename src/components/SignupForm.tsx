@@ -65,6 +65,31 @@ export function SignupForm({ ws, onSubmit, size = 'normal', ctaLabel = 'Get my e
               {copied ? '✓ Copied' : 'Copy'}
             </button>
           </div>
+          <button
+            className="btn-yellow full"
+            style={{ marginTop: 10 }}
+            onClick={async () => {
+              track('referral_share');
+              const shareData: ShareData = {
+                title: 'Rizzly',
+                text: 'I just joined the Rizzly waitlist 🐻 skip the line with my link:',
+                url: refUrl,
+              };
+              try {
+                if (navigator.share) {
+                  await navigator.share(shareData);
+                } else {
+                  navigator.clipboard.writeText(refUrl).catch(() => {});
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1800);
+                }
+              } catch {
+                /* user cancelled — no-op */
+              }
+            }}
+          >
+            Share my link 📲
+          </button>
         </div>
       </div>
     );
