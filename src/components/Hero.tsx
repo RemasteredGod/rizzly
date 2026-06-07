@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  RZ, FONT_DISPLAY, FONT_UI, hexA,
+  RZ, FONT_DISPLAY, FONT_UI,
   BearMark, Mark, Scribble, MarkerArrow, AvatarStack, StatStars,
 } from '../brand';
 import { SignupForm } from './SignupForm';
@@ -108,43 +108,30 @@ export function Hero({ ws, onSubmit, formRef }: HeroProps) {
           {/* ── Right col: chat preview (desktop only) ─── */}
           <div style={{ display: 'none' }} className="hero-chat-col">
             <div style={{ position: 'relative' }}>
-              {/* floating label */}
-              <div style={{
-                position: 'absolute', top: -14, left: 20, zIndex: 1,
-                background: RZ.accent, borderRadius: 999,
-                padding: '5px 12px', fontSize: 11, fontWeight: 800,
-                color: RZ.onAccent, letterSpacing: '0.04em', textTransform: 'uppercase',
-                boxShadow: `0 3px 0 ${hexA(RZ.accentDeep, 0.6)}`,
-              }}>Rizzly suggests</div>
-
               <div className="chat-card">
                 <div className="chat-card-hd">HER · 11:48 PM</div>
-                <div className="chat-col">
+                <div className="chat-col" style={{ paddingBottom: 6 }}>
                   <div className="bubble them">
                     lol you're trouble aren't you 😏 so what's your story
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <BearMark size={16} />
-                    <div className="chat-divider-line" style={{ flex: 1, height: 1, background: RZ.lineSoft }} />
-                  </div>
-                  <div className="bubble me">
-                    Trouble's a strong word. I prefer "pleasant surprise." Dinner Thursday and you can decide for yourself?
-                  </div>
                 </div>
 
-                {/* 3 reply options */}
-                <div style={{ padding: '0 14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {[
-                    "Trouble's a strong word. Dinner Thursday?",
-                    "Bold of you to assume I'm not trouble too ☕",
-                    "Okay that actually made me laugh. Friday?",
-                  ].map((r, i) => (
-                    <div key={i} style={{
-                      background: RZ.surface2, borderRadius: 12, padding: '10px 13px',
-                      fontSize: 13.5, fontWeight: 500, color: RZ.muted,
-                      border: `1px solid ${RZ.line}`,
-                    }}>{r}</div>
-                  ))}
+                {/* Rizzly suggests — at the bottom, distinct from her text */}
+                <div style={{ padding: '0 16px 16px' }}>
+                  <div className="chat-divider">
+                    <BearMark size={16} />
+                    <span>Rizzly suggests</span>
+                    <div className="chat-divider-line" />
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {[
+                      "Trouble's a strong word. Dinner Thursday?",
+                      "Bold of you to assume I'm not trouble too ☕",
+                      "Okay that actually made me laugh. Friday?",
+                    ].map((r, i) => (
+                      <div key={i} className="suggest-chip">{r}</div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>

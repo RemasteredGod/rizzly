@@ -135,6 +135,23 @@ section { padding: var(--pad-section) 0; }
 }
 .chat-divider-line { flex: 1; height: 1px; background: var(--line); }
 
+/* Rizzly's suggested replies — distinct yellow chips, not gray like 'them' */
+.suggest-chip {
+  background: rgba(255,194,51,0.13);
+  border: 1.5px solid rgba(255,194,51,0.42);
+  border-radius: 12px;
+  padding: 10px 52px 10px 13px;
+  font-size: 13.5px; font-weight: 600; line-height: 1.4;
+  color: var(--ink);
+  position: relative;
+}
+.suggest-chip::after {
+  content: "copy";
+  position: absolute; top: 50%; right: 11px; transform: translateY(-50%);
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.03em;
+  color: var(--yellow-deep); opacity: 0.7;
+}
+
 /* ── Section headings ────────────────────────── */
 .section-kicker {
   font-size: 11px; font-weight: 800; letter-spacing: 0.10em;
