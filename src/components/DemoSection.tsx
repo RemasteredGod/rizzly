@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { RZ, BearMark, FONT_UI, FONT_HAND, Mark } from '../brand';
 import { track } from '../analytics';
-import { RizzCard } from './RizzCard';
 
 const REPLIES = [
-  "Okay that actually made me laugh. Dangerous combo — funny AND you text back fast. What are you doing Thursday?",
-  "Bold of you to assume I'm not trouble too. Coffee this week so we can compare notes?",
-  "I'm going to need you to stop being this charming over text. Drinks Friday?",
+  "low bar but i'll take it 😂 ok real question — what's something you're way too competitive about?",
+  "tragic for him lol. i'll do better than 'hey' — what's actually been the best part of your week?",
+  "i mean i could just say 'hey' too but you'd block me on the spot. coffee this weekend instead?",
 ];
 
 type Stage = 'idle' | 'loading' | 'done';
@@ -14,19 +13,12 @@ type Stage = 'idle' | 'loading' | 'done';
 export function DemoSection() {
   const [stage, setStage] = useState<Stage>('idle');
   const [copied, setCopied] = useState(-1);
-  const [scores, setScores] = useState<{ before: number; after: number } | null>(null);
 
   const generate = () => {
     if (stage === 'loading') return;
     track('demo_generate_click');
     setStage('loading');
-    setTimeout(() => {
-      setScores({
-        before: 22 + Math.floor(Math.random() * 16), // 22–37: dry texter
-        after: 90 + Math.floor(Math.random() * 8), // 90–97: main character
-      });
-      setStage('done');
-    }, 1600);
+    setTimeout(() => setStage('done'), 1600);
   };
 
   return (
@@ -52,11 +44,11 @@ export function DemoSection() {
             <div className="demo-screenshot">
               <div className="demo-hd">
                 <span className="demo-dot" />
-                screenshot.png · their last text
+                Maya · Hinge · 11:47 PM
               </div>
               <div className="chat-col" style={{ padding: '14px 14px 18px' }}>
-                <div className="bubble them">haha you're trouble aren't you 😏</div>
-                <div className="bubble them">so what's your actual story</div>
+                <div className="bubble them">ok your pics are cute but can you actually hold a convo 😂</div>
+                <div className="bubble them">last guy i matched with just said "hey" and then nothing lol</div>
               </div>
             </div>
           </div>
@@ -117,23 +109,6 @@ export function DemoSection() {
                     </button>
                   </div>
                 ))}
-                {scores && (
-                  <>
-                    <div className="chat-divider" style={{ marginTop: 8 }}>
-                      <BearMark size={16} />
-                      your rizz glow-up
-                      <span className="chat-divider-line" />
-                    </div>
-                    <RizzCard before={scores.before} after={scores.after} />
-                  </>
-                )}
-                <button
-                  className="btn-yellow full"
-                  style={{ marginTop: 6, borderRadius: 14, padding: '14px' }}
-                  onClick={() => { setStage('idle'); setScores(null); }}
-                >
-                  Try another →
-                </button>
               </div>
             )}
           </div>

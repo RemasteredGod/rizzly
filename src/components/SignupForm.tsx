@@ -13,7 +13,6 @@ interface SignupFormProps {
 export function SignupForm({ ws, onSubmit, size = 'normal', ctaLabel = 'Get my early access 🐻' }: SignupFormProps) {
   const [email, setEmail] = useState('');
   const [touched, setTouched] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
   const showErr = touched && !valid && ws.status !== 'loading';
@@ -25,7 +24,6 @@ export function SignupForm({ ws, onSubmit, size = 'normal', ctaLabel = 'Get my e
   };
 
   if (ws.status === 'success') {
-    const refUrl = `${window.location.origin}/r/${ws.referralCode}`;
     return (
       <div className="success-box fade-up">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -45,51 +43,6 @@ export function SignupForm({ ws, onSubmit, size = 'normal', ctaLabel = 'Get my e
               Spot #{fmt(ws.position)} · We'll email <strong style={{ color: RZ.text }}>{ws.email}</strong> at launch.
             </div>
           </div>
-        </div>
-
-        <div>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: RZ.muted, marginBottom: 8 }}>
-            ⚡ Skip the line — invite 3 friends, jump 1,000 spots
-          </div>
-          <div className="success-row">
-            <div className="ref-link-box">{refUrl}</div>
-            <button
-              className={`copy-ref-btn${copied ? ' done' : ''}`}
-              onClick={() => {
-                navigator.clipboard.writeText(refUrl).catch(() => {});
-                setCopied(true);
-                track('referral_copy');
-                setTimeout(() => setCopied(false), 1800);
-              }}
-            >
-              {copied ? '✓ Copied' : 'Copy'}
-            </button>
-          </div>
-          <button
-            className="btn-yellow full"
-            style={{ marginTop: 10 }}
-            onClick={async () => {
-              track('referral_share');
-              const shareData: ShareData = {
-                title: 'Rizzly',
-                text: 'I just joined the Rizzly waitlist 🐻 skip the line with my link:',
-                url: refUrl,
-              };
-              try {
-                if (navigator.share) {
-                  await navigator.share(shareData);
-                } else {
-                  navigator.clipboard.writeText(refUrl).catch(() => {});
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1800);
-                }
-              } catch {
-                /* user cancelled — no-op */
-              }
-            }}
-          >
-            Share my link 📲
-          </button>
         </div>
       </div>
     );
