@@ -36,7 +36,7 @@ function Countdown({ target }: CountdownProps) {
       display: 'flex', alignItems: 'center', gap: 6,
       background: RZ.surface, border: `1px solid ${RZ.line}`,
       borderRadius: 16, padding: '14px 16px', marginTop: 14,
-      boxShadow: '0 3px 0 rgba(31,27,22,0.05)',
+      boxShadow: '0 3px 0 rgba(44,24,32,0.05)',
     }}>
       {cell(days, 'days')}
       <span style={{ color: RZ.faint, fontWeight: 800, marginTop: -10 }}>:</span>
@@ -55,7 +55,7 @@ function HeroPreview() {
     <div style={{
       position: 'relative', marginTop: 20, borderRadius: 22,
       background: RZ.surface, border: `1px solid ${RZ.line}`, padding: 16,
-      boxShadow: '0 4px 0 rgba(31,27,22,0.05), 0 26px 50px -30px rgba(60,45,15,0.4)',
+      boxShadow: '0 4px 0 rgba(44,24,32,0.05), 0 26px 50px -30px rgba(60,30,40,0.4)',
     }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
         <span style={{ fontFamily: FONT_UI, fontSize: 11, fontWeight: 700,
@@ -69,7 +69,7 @@ function HeroPreview() {
           </span>
           <div style={{ flex: 1, height: 1, background: RZ.lineSoft }} />
         </div>
-        <ChatBubble them={false} text="Trouble's a strong word. I prefer 'pleasant surprise.' Dinner Thursday and you can decide for yourself?" />
+        <ChatBubble them={false} text="Trouble's a strong word. I prefer 'pleasant surprise.' Dinner Thursday — you can decide for yourself?" />
       </div>
     </div>
   );
@@ -88,7 +88,7 @@ function EmailForm({ cta, onSubmit }: EmailFormProps) {
         display: 'flex', alignItems: 'center', gap: 8,
         background: RZ.surface, borderRadius: 15, padding: 6,
         border: `1.5px solid ${err ? RZ.spark : RZ.line}`,
-        boxShadow: '0 2px 0 rgba(31,27,22,0.05)', transition: 'border-color .15s',
+        boxShadow: '0 2px 0 rgba(44,24,32,0.05)', transition: 'border-color .15s',
       }}>
         <input
           value={email}
@@ -115,8 +115,7 @@ function EmailForm({ cta, onSubmit }: EmailFormProps) {
 }
 
 // ── Benefit row ────────────────────────────────────────────────
-interface BenefitProps { icon: string; title: string; desc: string; }
-function Benefit({ icon, title, desc }: BenefitProps) {
+function Benefit({ icon, title, desc }: { icon: string; title: string; desc: string }) {
   return (
     <div style={{ display: 'flex', gap: 13, alignItems: 'flex-start' }}>
       <div style={{
@@ -138,7 +137,7 @@ function BetaQuote() {
     <div style={{
       background: RZ.surface, border: `1px solid ${RZ.line}`,
       borderRadius: 18, padding: 18, marginTop: 14,
-      boxShadow: '0 4px 0 rgba(31,27,22,0.05)',
+      boxShadow: '0 4px 0 rgba(44,24,32,0.05)',
     }}>
       <StatStars rating={4.9} label="200 beta testers" />
       <p style={{ margin: '12px 0 0', fontSize: 15.5, lineHeight: 1.5, color: RZ.text,
@@ -171,7 +170,7 @@ function SocialProof() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <StatStars rating={4.9} />
         <span style={{ fontFamily: FONT_UI, fontSize: 12.5, fontWeight: 700, color: RZ.muted }}>
-          Joined by <span style={{ color: RZ.text }}>4,000+ overthinkers</span>
+          <span style={{ color: RZ.text }}>4,000+</span> already waiting · free, no card
         </span>
       </div>
     </div>
@@ -186,34 +185,50 @@ interface WaitlistScreenProps {
   onJoin: (email: string) => void;
 }
 export function WaitlistScreen({ headline, showCountdown, launchTarget, onJoin }: WaitlistScreenProps) {
+  const words = headline.trim().split(' ');
+  const last = words.pop();
+  const head = words.join(' ');
+
   return (
     <Canvas>
-      <TopBar right={<RPill>⚡ beta</RPill>} />
+      <TopBar right={<RPill>❤️‍🔥 early access</RPill>} />
 
-      <Scribble size={23} style={{ transform: 'rotate(-2deg)', marginLeft: 2 }}>
-        psst — your texting era starts here
-      </Scribble>
+      <div style={{ marginBottom: 8 }}>
+        <Scribble size={22} style={{ transform: 'rotate(-2deg)', marginLeft: 2 }}>
+          stop overthinking 💭
+        </Scribble>
+      </div>
 
       <h1 style={{
-        margin: '4px 0 0', fontFamily: FONT_DISPLAY,
-        fontWeight: 800, fontSize: 43, lineHeight: 0.98, letterSpacing: '-0.04em',
+        margin: 0, fontFamily: FONT_DISPLAY,
+        fontWeight: 800, fontSize: 48, lineHeight: 0.96, letterSpacing: '-0.045em',
         color: RZ.text,
-      }}>{headline}</h1>
+      }}>
+        {head && <>{head} </>}
+        <span style={{ position: 'relative', display: 'inline-block', whiteSpace: 'nowrap' }}>
+          <span style={{
+            position: 'absolute', left: '-0.12em', right: '-0.12em', top: '14%', bottom: '6%',
+            background: `rgba(242,77,107,0.55)`, transform: 'rotate(-1.6deg)',
+            borderRadius: 5, zIndex: 0,
+          }} />
+          <span style={{ position: 'relative', zIndex: 1 }}>{last}</span>
+        </span>
+      </h1>
 
-      <p style={{ margin: '15px 0 0', fontSize: 16.5, lineHeight: 1.48, color: RZ.muted,
+      <p style={{ margin: '16px 0 0', fontSize: 16.5, lineHeight: 1.48, color: RZ.muted,
         fontFamily: FONT_UI, fontWeight: 500, maxWidth: 340 }}>
-        The AI wingman that turns any screenshot into the perfect reply — in seconds.{' '}
-        <span style={{ color: RZ.text, fontWeight: 700 }}>It sounds <Mark>exactly like you</Mark>.</span>
+        Join the list and we'll text you the second Rizzly's in your pocket —
+        so you'll <span style={{ color: RZ.text, fontWeight: 700 }}>always know exactly what to say.</span>
       </p>
 
       <HeroPreview />
 
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, margin: '16px 0 -4px', paddingLeft: 6 }}>
-        <Scribble size={22} color={RZ.spark}>takes 5 seconds, promise</Scribble>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, margin: '14px 0 -4px', paddingLeft: 6 }}>
+        <Scribble size={21} color={RZ.spark}>takes 5 seconds, promise</Scribble>
         <MarkerArrow w={42} h={30} color={RZ.spark} style={{ marginBottom: 1 }} />
       </div>
 
-      <EmailForm cta="Get my early access 🐻" onSubmit={onJoin} />
+      <EmailForm cta="Save my spot 🐻" onSubmit={onJoin} />
 
       <div style={{ marginTop: 16 }}><SocialProof /></div>
 
@@ -228,9 +243,9 @@ export function WaitlistScreen({ headline, showCountdown, launchTarget, onJoin }
       )}
 
       <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <Benefit icon="⚡" title="Screenshot → reply" desc="Paste any convo. Get three replies before you'd finish typing one." />
-        <Benefit icon="🫶" title="Sounds like you" desc="Learns your voice, not a robot's. Just you with the volume up." />
-        <Benefit icon="🧊" title="Never freeze up" desc="Openers, comebacks, the save after a dry text. You're always covered." />
+        <Benefit icon="⚡" title="Screenshot → reply in 5s" desc="Paste any convo. Get three replies before you'd finish typing one." />
+        <Benefit icon="🫶" title="Sounds like you" desc="Learns your voice, not a robot's. Just you with the volume turned up." />
+        <Benefit icon="🧊" title="Never freeze up" desc="Openers, comebacks, the save after a dry text. Always covered." />
       </div>
 
       <BetaQuote />

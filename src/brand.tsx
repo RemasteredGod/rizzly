@@ -16,27 +16,36 @@ export function fmt(n: number): string {
   return n.toLocaleString('en-US');
 }
 
+// Warm candlelit blush-cream canvas; coral-rose accent (intimate dating, not generic-AI)
 export const RZ = {
-  bg:       '#fdf7ec',
-  bgGrad:   'radial-gradient(130% 100% at 50% -8%, #fffdf7 0%, #fdf7ec 48%, #f7eed9 100%)',
+  bg:       '#fdf4ef',
+  bgGrad:   'radial-gradient(130% 100% at 50% -8%, #fffaf7 0%, #fdf4ef 46%, #f7e6dd 100%)',
   surface:  '#ffffff',
-  surface2: '#f4ecdb',
-  line:     'rgba(31,27,22,0.12)',
-  lineSoft: 'rgba(31,27,22,0.07)',
-  text:     '#1f1b16',
-  muted:    '#6f6657',
-  faint:    '#a49a86',
-  onAccent: '#1f1b16',
+  surface2: '#f7e7e0',   // incoming chat bubble — warm blush
+  line:     'rgba(44,24,32,0.12)',
+  lineSoft: 'rgba(44,24,32,0.07)',
+  text:     '#2c1820',   // deep warm wine-brown ink
+  muted:    '#7c5f66',
+  faint:    '#b09aa0',
+  onAccent: '#ffffff',
   good:     '#1f9d63',
-  spark:    '#ff6b5e',
-  // accent family — updated by setAccent
-  accent:      '#ffc233',
-  accentDeep:  '#e7a416',
-  accentSoft:  hexA('#ffc233', 0.14),
-  accentTint:  hexA('#ffc233', 0.08),
-  accentBorder:hexA('#ffc233', 0.32),
-  hi:          hexA('#ffc233', 0.55),
-  shadow:      '#e7a416',
+  spark:    '#ff8a5c',   // warm peach annotation color
+  // "Before" dark-wine mood (the left-on-read world)
+  darkBg:      '#1d0e14',
+  darkGrad:    'radial-gradient(125% 92% at 50% -10%, #2c141d 0%, #1d0e14 54%, #150a0f 100%)',
+  darkSurface: '#2c1822',
+  darkText:    '#f4e7eb',
+  darkMuted:   '#a98e96',
+  darkFaint:   '#6f5860',
+  darkLine:    'rgba(255,225,232,0.12)',
+  // accent family — set by rzSetAccent below
+  accent:       '#f24d6b',
+  accentDeep:   '#d8334f',
+  accentSoft:   hexA('#f24d6b', 0.14),
+  accentTint:   hexA('#f24d6b', 0.08),
+  accentBorder: hexA('#f24d6b', 0.32),
+  hi:           hexA('#f24d6b', 0.55),
+  shadow:       '#d8334f',
 };
 
 export function rzSetAccent(hex: string, deep?: string) {
@@ -221,18 +230,21 @@ export function RPill({ children, style = {} }: RPillProps) {
 }
 
 // ── Chat bubbles ───────────────────────────────────────────────
-interface ChatBubbleProps { them?: boolean; text: string; }
-export function ChatBubble({ them = true, text }: ChatBubbleProps) {
+interface ChatBubbleProps { them?: boolean; text: string; dark?: boolean; }
+export function ChatBubble({ them = true, text, dark = false }: ChatBubbleProps) {
+  const themBg = dark ? RZ.darkSurface : RZ.surface2;
+  const themText = dark ? RZ.darkText : RZ.text;
+  const themBorder = dark ? RZ.darkLine : RZ.line;
   return (
     <div style={{
       alignSelf: them ? 'flex-start' : 'flex-end',
       maxWidth: '82%',
-      background: them ? RZ.surface2 : RZ.accent,
-      color: RZ.text,
+      background: them ? themBg : RZ.accent,
+      color: them ? themText : RZ.onAccent,
       borderRadius: them ? '18px 18px 18px 5px' : '18px 18px 5px 18px',
       padding: '11px 14px', fontSize: 15, lineHeight: 1.38,
       fontFamily: FONT_UI, fontWeight: them ? 500 : 600,
-      border: them ? `1px solid ${RZ.line}` : 'none',
+      border: them ? `1px solid ${themBorder}` : 'none',
       boxShadow: them ? 'none' : `0 3px 0 ${hexA(RZ.accentDeep, 0.5)}`,
     }}>{text}</div>
   );
@@ -284,34 +296,108 @@ export function StatStars({ rating = 4.9, label }: StatStarsProps) {
   );
 }
 
-// ── Stars (legacy export for Proof component) ─────────────────
 export function Stars({ rating = 4.9 }: { rating?: number }) {
   return <StatStars rating={rating} />;
 }
 
-// ── Shared screen layout primitives ───────────────────────────
-interface CanvasProps { children: React.ReactNode; pad?: number; }
-export function Canvas({ children, pad = 22 }: CanvasProps) {
+// ── Progress dots (chapter indicator) ─────────────────────────
+interface ProgressProps { i: number; n: number; dark?: boolean; }
+export function Progress({ i, n, dark }: ProgressProps) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 16 }}>
+      {Array.from({ length: n }).map((_, k) => (
+        <div key={k} style={{
+          width: k === i ? 18 : 6, height: 6, borderRadius: 999,
+          background: k === i
+            ? RZ.accent
+            : dark ? 'rgba(255,225,232,0.22)' : RZ.accentBorder,
+          transition: 'width .2s',
+        }} />
+      ))}
+    </div>
+  );
+}
+
+// ── Shared screen canvas (light + dark mood) ───────────────────
+interface CanvasProps {
+  children: React.ReactNode;
+  pad?: number;
+  mood?: 'light' | 'dark';
+  style?: React.CSSProperties;
+}
+export function Canvas({ children, pad = 22, mood = 'light', style = {} }: CanvasProps) {
+  const dark = mood === 'dark';
   return (
     <div style={{
-      minHeight: '100%', background: RZ.bgGrad, color: RZ.text,
-      padding: `0 ${pad}px 40px`, boxSizing: 'border-box',
+      minHeight: '100%', boxSizing: 'border-box',
+      background: dark ? RZ.darkGrad : RZ.bgGrad,
+      color: dark ? RZ.darkText : RZ.text,
+      padding: `0 ${pad}px 40px`,
+      display: 'flex', flexDirection: 'column',
+      ...style,
     }}>{children}</div>
   );
 }
 
-interface TopBarProps { right?: React.ReactNode; }
-export function TopBar({ right }: TopBarProps) {
+// ── Top navigation bar ─────────────────────────────────────────
+interface TopBarProps { right?: React.ReactNode; mood?: 'light' | 'dark'; }
+export function TopBar({ right, mood = 'light' }: TopBarProps) {
+  const dark = mood === 'dark';
   return (
     <div style={{
+      flexShrink: 0,
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      paddingTop: 58, paddingBottom: 18,
+      paddingTop: 56, paddingBottom: 12,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-        <BearMark size={30} />
-        <Wordmark size={20} />
+        <BearMark size={28} face={dark ? RZ.darkBg : RZ.text} />
+        <Wordmark size={19} color={dark ? RZ.darkText : RZ.text} />
       </div>
       {right}
     </div>
+  );
+}
+
+// ── Shared story beat layout ───────────────────────────────────
+interface BeatProps {
+  mood?: 'light' | 'dark';
+  pill?: React.ReactNode;
+  focal?: React.ReactNode;
+  line: React.ReactNode;
+  sub?: string;
+  cta: string;
+  ctaSub?: string;
+  onNext: () => void;
+  progress?: { i: number; n: number };
+}
+export function Beat({ mood = 'light', pill, focal, line, sub, cta, ctaSub, onNext, progress }: BeatProps) {
+  const dark = mood === 'dark';
+  const lineColor = dark ? RZ.darkText : RZ.text;
+  const subColor  = dark ? RZ.darkMuted : RZ.muted;
+  const faintColor = dark ? RZ.darkFaint : RZ.faint;
+  return (
+    <Canvas mood={mood}>
+      <TopBar mood={mood} right={pill} />
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        {focal && <div style={{ marginBottom: 26 }}>{focal}</div>}
+        <h1 style={{
+          margin: 0, fontFamily: FONT_DISPLAY, fontWeight: 800,
+          fontSize: 40, lineHeight: 1.0, letterSpacing: '-0.04em',
+          color: lineColor, textWrap: 'balance' as const,
+        }}>{line}</h1>
+        {sub && (
+          <p style={{ margin: '16px 0 0', fontSize: 16.5, lineHeight: 1.5, color: subColor,
+            fontFamily: FONT_UI, fontWeight: 500, maxWidth: 330 }}>{sub}</p>
+        )}
+      </div>
+      <div style={{ flexShrink: 0 }}>
+        <RPrimaryButton onClick={onNext}>{cta}</RPrimaryButton>
+        {ctaSub && (
+          <p style={{ margin: '10px 0 0', textAlign: 'center', fontFamily: FONT_UI,
+            fontSize: 12.5, fontWeight: 600, color: faintColor }}>{ctaSub}</p>
+        )}
+        {progress && <Progress {...progress} dark={dark} />}
+      </div>
+    </Canvas>
   );
 }
