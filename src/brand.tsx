@@ -25,7 +25,7 @@ export const RZ = {
   lineSoft: 'rgba(31,27,22,0.07)',
   text:     '#1f1b16',
   muted:    '#6f6657',
-  faint:    '#a49a86',
+  faint:    '#736a57',
   onAccent: '#1f1b16',
   good:     '#1f9d63',
   spark:    '#ff6b5e',
