@@ -23,7 +23,7 @@ export function SignupForm({ ws, onSubmit, size = 'normal', ctaLabel = 'Get my e
     onSubmit(email);
   };
 
-  if (ws.status === 'success') {
+  if (ws.status === 'success' || ws.status === 'check_email') {
     return (
       <div className="success-box fade-up">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -37,10 +37,14 @@ export function SignupForm({ ws, onSubmit, size = 'normal', ctaLabel = 'Get my e
           </div>
           <div>
             <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: size === 'large' ? 20 : 17 }}>
-              You're on the list!
+              {ws.status === 'check_email' ? 'Check your email 📬' : "You're on the list!"}
             </div>
             <div style={{ fontSize: 13, color: RZ.muted, marginTop: 2 }}>
-              Spot #{fmt(ws.position)} · We'll email <strong style={{ color: RZ.text }}>{ws.email}</strong> at launch.
+              {ws.status === 'success' ? (
+                <>Spot #{fmt(ws.position)} · We'll email <strong style={{ color: RZ.text }}>{ws.email}</strong> at launch.</>
+              ) : (
+                <>We sent a magic link to <strong style={{ color: RZ.text }}>{ws.email}</strong>. Tap it to lock in your spot.</>
+              )}
             </div>
           </div>
         </div>
