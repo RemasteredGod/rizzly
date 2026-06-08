@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
   RZ, FONT_DISPLAY, FONT_UI,
-  Mark, Scribble, MarkerArrow, AvatarStack, StatStars,
+  Mark, Scribble, MarkerArrow, AvatarStack, StatStars, BearMark,
 } from '../brand';
 import { SignupForm } from './SignupForm';
-import { PhoneDemo } from './PhoneDemo';
 import type { WaitlistStatus } from '../hooks/useWaitlist';
 
 const LAUNCH_TARGET = new Date('2026-06-21T17:00:00').getTime();
@@ -109,9 +108,49 @@ export function Hero({ ws, onSubmit, formRef, count }: HeroProps) {
             <Countdown />
           </div>
 
-          {/* ── Right col: live phone demo (desktop only) ─── */}
+          {/* ── Right col: static chat preview (desktop only) ─── */}
           <div style={{ display: 'none' }} className="hero-chat-col">
-            <PhoneDemo />
+            <div style={{ position: 'relative' }}>
+              <div style={{
+                background: RZ.surface, borderRadius: 22,
+                border: `1px solid ${RZ.line}`, padding: 20,
+                boxShadow: '0 4px 0 rgba(44,24,32,0.05), 0 26px 50px -30px rgba(60,30,40,0.35)',
+              }}>
+                <div style={{ fontFamily: FONT_UI, fontSize: 11, fontWeight: 700,
+                  color: RZ.faint, letterSpacing: '0.04em', marginBottom: 10 }}>HER · 11:48 PM</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{
+                    alignSelf: 'flex-start', background: RZ.surface2, borderRadius: '18px 18px 18px 4px',
+                    padding: '10px 14px', maxWidth: '80%',
+                    fontFamily: FONT_UI, fontSize: 15, fontWeight: 500, color: RZ.text, lineHeight: 1.4,
+                  }}>
+                    lol you're trouble aren't you 😏 so what's your story
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '14px 0 10px' }}>
+                  <BearMark size={16} />
+                  <span style={{ fontFamily: FONT_UI, fontSize: 11, fontWeight: 800,
+                    color: RZ.accentDeep, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+                    Rizzly suggests
+                  </span>
+                  <div style={{ flex: 1, height: 1, background: RZ.lineSoft }} />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {[
+                    "Trouble's a strong word. Dinner Thursday?",
+                    "Bold of you to assume I'm not trouble too ☕",
+                    "Okay that actually made me laugh. Friday?",
+                  ].map((r, i) => (
+                    <div key={i} style={{
+                      background: RZ.accentTint, border: `1px solid ${RZ.accentBorder}`,
+                      borderRadius: 12, padding: '10px 14px',
+                      fontFamily: FONT_UI, fontSize: 14, fontWeight: 600, color: RZ.accentDeep,
+                      cursor: 'default',
+                    }}>{r}</div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
