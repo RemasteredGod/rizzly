@@ -34,8 +34,8 @@ export function DemoScreen({ onBack, onUnlock }: DemoScreenProps) {
       }}>
         <button onClick={onBack} style={{
           cursor: 'pointer', background: RZ.surface, border: `1px solid ${RZ.line}`,
-          width: 40, height: 40, borderRadius: 12,
-          boxShadow: '0 2px 0 rgba(44,24,32,0.06)',
+          width: 40, height: 40, borderRadius: 12, color: RZ.text,
+          boxShadow: '0 2px 0 rgba(31,27,22,0.06)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
           <svg width="9" height="16" viewBox="0 0 9 16" fill="none">
@@ -54,11 +54,11 @@ export function DemoScreen({ onBack, onUnlock }: DemoScreenProps) {
         Here's a real one a tester was stuck on. Hit generate.
       </p>
 
-      {/* "uploaded screenshot" preview */}
+      {/* screenshot preview */}
       <div style={{
         marginTop: 18, borderRadius: 18, overflow: 'hidden',
         border: `1px solid ${RZ.line}`, background: RZ.surface,
-        boxShadow: '0 4px 0 rgba(44,24,32,0.05), 0 16px 34px -24px rgba(60,30,40,0.4)',
+        boxShadow: '0 4px 0 rgba(31,27,22,0.05), 0 16px 34px -24px rgba(60,45,15,0.4)',
       }}>
         <div style={{
           display: 'flex', alignItems: 'center', gap: 8, padding: '11px 14px',
@@ -113,15 +113,10 @@ export function DemoScreen({ onBack, onUnlock }: DemoScreenProps) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {REPLIES.map((r, i) => (
                 <ReplyCard key={i} text={r} copied={copied === i}
-                  onCopy={() => {
-                    navigator.clipboard?.writeText(r).catch(() => {});
-                    setCopied(i);
-                    setTimeout(() => setCopied(-1), 1600);
-                  }} />
+                  onCopy={() => { setCopied(i); setTimeout(() => setCopied(-1), 1600); }} />
               ))}
             </div>
 
-            {/* unlock rizz report */}
             <div style={{
               marginTop: 22, padding: 18, borderRadius: 18,
               background: RZ.accentTint, border: `1.5px solid ${RZ.accentBorder}`,
@@ -135,10 +130,10 @@ export function DemoScreen({ onBack, onUnlock }: DemoScreenProps) {
                 This is just a <Mark>taste</Mark>.
               </div>
               <p style={{ margin: '6px 0 14px', fontSize: 14, fontFamily: FONT_UI, fontWeight: 500, color: RZ.muted, lineHeight: 1.45 }}>
-                You're on the early list. See your Rizz Report — a full score of your
-                texting game — before anyone else gets access.
+                You're on the early list — we'll text you the moment Rizzly goes live, with the
+                full thing unlocked. No card, no catch.
               </p>
-              <RPrimaryButton onClick={onUnlock}>See my rizz report →</RPrimaryButton>
+              <RPrimaryButton onClick={onUnlock}>Back to start →</RPrimaryButton>
             </div>
           </div>
         )}

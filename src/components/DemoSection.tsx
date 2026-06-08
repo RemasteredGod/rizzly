@@ -4,9 +4,9 @@ import { track } from '../analytics';
 import { RizzScoreCard } from './RizzScoreCard';
 
 const REPLIES = [
-  "low bar but i'll take it 😂 ok real question — what's something you're way too competitive about?",
-  "tragic for him lol. i'll do better than 'hey' — what's actually been the best part of your week?",
-  "i mean i could just say 'hey' too but you'd block me on the spot. coffee this weekend instead?",
+  "guess you're about to find out 👀 what's your verdict so far",
+  "tragic for him honestly. hi i'm Ash, already doing better",
+  "coffee this weekend. i'll let the convo speak for itself",
 ];
 
 type Stage = 'idle' | 'loading' | 'done';
@@ -58,7 +58,7 @@ export function DemoSection() {
           <div>
             <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.08em',
               textTransform: 'uppercase', color: RZ.faint, marginBottom: 10 }}>
-              Rizzly's replies
+              Ash's replies · in your voice
             </div>
 
             {stage === 'idle' && (

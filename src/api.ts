@@ -27,6 +27,18 @@ export async function signupWaitlist(email: string, ref?: string): Promise<Signu
   return res.json() as Promise<SignupResult>;
 }
 
+export async function fetchReferralCount(code: string): Promise<number> {
+  if (!BASE) return 0;
+  try {
+    const res = await fetch(`${BASE}/api/referrals/${code}`);
+    if (!res.ok) return 0;
+    const data = await res.json() as { count: number };
+    return data.count ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
 export async function fetchCount(): Promise<number | null> {
   if (!BASE) return null;
   try {

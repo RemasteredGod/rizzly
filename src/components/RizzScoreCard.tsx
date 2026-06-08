@@ -258,7 +258,6 @@ async function renderCard(): Promise<Blob | null> {
 export function RizzScoreCard() {
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [shareState, setShareState] = useState<'idle' | 'done'>('idle');
 
   useEffect(() => {
@@ -300,13 +299,6 @@ export function RizzScoreCard() {
     } finally {
       setBusy(false);
     }
-  };
-
-  const copyLink = () => {
-    navigator.clipboard?.writeText(SITE_URL).catch(() => {});
-    setCopied(true);
-    track('rizz_report_link_copy');
-    setTimeout(() => setCopied(false), 1800);
   };
 
   return (
@@ -392,39 +384,11 @@ export function RizzScoreCard() {
 
       {/* ── Share button ── */}
       <div style={{ marginTop: 16 }}>
-        <RPrimaryButton onClick={handleShare} sub={shareState === 'done' ? undefined : 'image + link'}>
+        <RPrimaryButton onClick={handleShare}>
           {busy ? 'building…' : shareState === 'done' ? '🎉 shared — go flex!' : 'Share my rizz report'}
         </RPrimaryButton>
       </div>
 
-      {/* ── Copy-link row ── */}
-      <div style={{
-        marginTop: 10, display: 'flex', alignItems: 'center', gap: 8,
-        background: RZ.surface, border: `1px solid ${RZ.line}`,
-        borderRadius: 14, padding: '8px 8px 8px 14px',
-        boxShadow: '0 2px 0 rgba(31,27,22,0.04)',
-      }}>
-        <span style={{
-          flex: 1, fontFamily: FONT_UI, fontSize: 13, fontWeight: 600,
-          color: RZ.muted, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis',
-        }}>
-          {SITE_URL}
-        </span>
-        <button
-          onClick={copyLink}
-          style={{
-            flexShrink: 0, cursor: 'pointer', border: 'none', borderRadius: 9,
-            padding: '7px 14px',
-            fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 13,
-            background: copied ? 'rgba(31,157,99,0.14)' : RZ.accent,
-            color: copied ? '#1f9d63' : RZ.onAccent,
-            boxShadow: copied ? 'none' : `0 2px 0 ${RZ.shadow}`,
-            transition: 'all .15s',
-          }}
-        >
-          {copied ? '✓ Copied' : 'Copy link'}
-        </button>
-      </div>
     </div>
   );
 }

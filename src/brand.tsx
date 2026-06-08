@@ -147,24 +147,52 @@ const AV_TONES: [string, string][] = [
   ['#ffd58a', '#f2a93c'], ['#ffb0a4', '#f06b5e'], ['#b6e3a8', '#5bb45a'],
   ['#a9d4ff', '#4d9bf0'], ['#d8c0ff', '#9c7bf0'], ['#ffd0e6', '#f06bb0'],
 ];
-interface AvatarStackProps { initials?: string[]; size?: number; ring?: string; }
-export function AvatarStack({ initials = ['M', 'A', 'J', 'S', 'L'], size = 30, ring }: AvatarStackProps) {
+interface AvatarStackProps { initials?: string[]; size?: number; ring?: string; latestIdx?: number; }
+export function AvatarStack({ initials = ['M', 'A', 'J', 'S', 'L'], size = 30, ring, latestIdx = -1 }: AvatarStackProps) {
   const r = ring ?? RZ.bg;
   return (
     <div style={{ display: 'flex', alignItems: 'center' }}>
       {initials.map((c, i) => {
         const [a, b] = AV_TONES[i % AV_TONES.length];
-        return (
-          <div key={i} style={{
+        const isNew = i === latestIdx;
+        const avatar = (
+          <div key={c + i} style={{
             width: size, height: size, borderRadius: 999,
             marginLeft: i === 0 ? 0 : -size * 0.32,
             background: `linear-gradient(150deg, ${a}, ${b})`,
             border: `2.5px solid ${r}`,
-            boxShadow: '0 1px 2px rgba(60,45,15,0.15)',
+            boxShadow: isNew
+              ? `0 0 0 2px ${RZ.accent}, 0 1px 2px rgba(60,45,15,0.15)`
+              : '0 1px 2px rgba(60,45,15,0.15)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontFamily: FONT_UI, fontWeight: 800, fontSize: size * 0.42, color: '#fff',
             zIndex: i,
+            animation: isNew ? 'rzAvatarBee 3s cubic-bezier(.25,.1,.25,1) both' : undefined,
           }}>{c}</div>
+        );
+        if (!isNew) return avatar;
+        return (
+          <div key={c + i} style={{ position: 'relative', marginLeft: i === 0 ? 0 : -size * 0.32 }}>
+            {[0,1,2,3,4].map(d => (
+              <span key={d} style={{
+                position: 'absolute', top: size / 2 - 2, left: size / 2 - 2,
+                width: 4, height: 4, borderRadius: 999,
+                background: a, opacity: 0,
+                animation: `rzAvatarBee 3s cubic-bezier(.25,.1,.25,1) ${d * 0.12}s both, rzDotFade 3.5s ease ${d * 0.12}s both`,
+                zIndex: i - 1, pointerEvents: 'none',
+              }} />
+            ))}
+            <div style={{
+              width: size, height: size, borderRadius: 999,
+              background: `linear-gradient(150deg, ${a}, ${b})`,
+              border: `2.5px solid ${r}`,
+              boxShadow: `0 0 0 2px ${RZ.accent}, 0 1px 2px rgba(60,45,15,0.15)`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontFamily: FONT_UI, fontWeight: 800, fontSize: size * 0.42, color: '#fff',
+              zIndex: i,
+              animation: 'rzAvatarBee 3s cubic-bezier(.25,.1,.25,1) both',
+            }}>{c}</div>
+          </div>
         );
       })}
     </div>

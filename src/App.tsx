@@ -21,9 +21,16 @@ function getRefFromUrl(): string | undefined {
 export default function App() {
   const ref = getRefFromUrl();
   const { ws, submit } = useWaitlist();
-  const count = useLiveCount();
+  const { count, bump } = useLiveCount();
   const formRef = useRef<HTMLDivElement | null>(null);
   const [barVisible, setBarVisible] = useState(false);
+
+  const newInitial = ws.status === 'success' ? (ws.email[0]?.toUpperCase() ?? null) : null;
+
+  useEffect(() => {
+    if (ws.status === 'success') bump();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ws.status]);
 
   const scrollToForm = () => {
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -46,7 +53,7 @@ export default function App() {
   return (
     <>
       <Nav count={count} onCTA={scrollToForm} />
-      <Hero ws={ws} onSubmit={handleSubmit} formRef={formRef} count={count} />
+      <Hero ws={ws} onSubmit={handleSubmit} formRef={formRef} count={count} newInitial={newInitial} />
       <DemoSection />
       <Features />
       <Proof />
@@ -56,7 +63,10 @@ export default function App() {
 
       {ws.status !== 'success' && (
         <div className={`sticky-bar${barVisible ? ' show' : ''}`}>
-          <button className="btn-yellow full lg" onClick={scrollToForm}>
+          <button className="btn-yellow full lg" onClick={() => {
+            scrollToForm();
+            track('sticky_bar_cta_click');
+          }}>
             Join the waitlist 🐻
           </button>
         </div>

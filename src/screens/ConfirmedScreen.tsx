@@ -4,14 +4,17 @@ import {
   Canvas, TopBar, BearMark, Mark, Scribble,
   RPrimaryButton,
 } from '../brand';
+import { track } from '../analytics';
 
 interface ConfirmedScreenProps {
   email: string;
+  position: number;
+  referralCode: string;
   onContinue: () => void;
 }
-export function ConfirmedScreen({ email, onContinue }: ConfirmedScreenProps) {
-  const [pos] = useState(() => 4000 + Math.floor(Math.random() * 600));
+export function ConfirmedScreen({ email, position, referralCode, onContinue }: ConfirmedScreenProps) {
   const [copied, setCopied] = useState(false);
+  const refUrl = `${window.location.origin}/r/${referralCode}`;
 
   return (
     <Canvas>
@@ -65,7 +68,7 @@ export function ConfirmedScreen({ email, onContinue }: ConfirmedScreenProps) {
           fontSize: 46, color: RZ.accentDeep, lineHeight: 1, marginTop: 6,
           fontVariantNumeric: 'tabular-nums',
         }}>
-          #{fmt(pos)}
+          #{fmt(position)}
         </div>
       </div>
 
@@ -88,11 +91,12 @@ export function ConfirmedScreen({ email, onContinue }: ConfirmedScreenProps) {
             fontFamily: FONT_UI, fontSize: 13, fontWeight: 600,
             color: RZ.muted, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis',
           }}>
-            rizzly.live/r/m4x9k
+            {refUrl}
           </div>
           <button onClick={() => {
-            navigator.clipboard?.writeText('https://rizzly.live').catch(() => {});
+            navigator.clipboard?.writeText(refUrl).catch(() => {});
             setCopied(true);
+            track('referral_copy', { source: 'confirmed_screen' });
             setTimeout(() => setCopied(false), 1600);
           }} style={{
             cursor: 'pointer',

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { WaitlistStatus } from '../hooks/useWaitlist';
 import { RZ, BearMark, FONT_DISPLAY, fmt } from '../brand';
 import { track } from '../analytics';
+import { fetchReferralCount } from '../api';
 
 interface SignupFormProps {
   ws: WaitlistStatus;
@@ -14,6 +15,17 @@ export function SignupForm({ ws, onSubmit, size = 'normal', ctaLabel = 'Get my e
   const [email, setEmail] = useState('');
   const [touched, setTouched] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [refCount, setRefCount] = useState(0);
+
+  useEffect(() => {
+    if (ws.status !== 'success') return;
+    let cancelled = false;
+    const poll = () =>
+      fetchReferralCount(ws.referralCode).then(n => { if (!cancelled) setRefCount(n); });
+    poll();
+    const id = setInterval(poll, 15_000);
+    return () => { cancelled = true; clearInterval(id); };
+  }, [ws.status === 'success' ? ws.referralCode : null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
   const showErr = touched && !valid && ws.status !== 'loading';
@@ -48,8 +60,19 @@ export function SignupForm({ ws, onSubmit, size = 'normal', ctaLabel = 'Get my e
         </div>
 
         <div>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: RZ.muted, marginBottom: 8 }}>
-            ⚡ Skip the line — invite 3 friends, jump to the top spot
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: RZ.muted, marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span>⚡ Skip the line — invite 3 friends, jump to the top spot</span>
+            {refCount > 0 && (
+              <span style={{
+                background: RZ.accentSoft, border: `1px solid ${RZ.accentBorder}`,
+                borderRadius: 999, padding: '2px 9px',
+                fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 12,
+                color: RZ.accentDeep, whiteSpace: 'nowrap', marginLeft: 8,
+                animation: 'rzCountUp 0.4s cubic-bezier(.22,.7,.25,1) both',
+              }}>
+                {refCount} joined 🎉
+              </span>
+            )}
           </div>
           <div className="success-row">
             <div className="ref-link-box">{refUrl}</div>

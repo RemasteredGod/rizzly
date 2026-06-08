@@ -84,6 +84,20 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173).
 
+> **Note:** Legal pages (`/privacy`, `/terms`, etc.) use clean URLs via `serve.json` in production. In local dev, access them with `.html` extension (e.g. `http://localhost:5173/privacy.html`).
+
+## What's new (ui-changes branch)
+
+- **Signup animations** — smooth bee avatar fly-in with trailing dots, confetti burst, "you! 🔥" arrow pop on successful signup
+- **Live referral count** — polls referral API every 15s, shows "X joined 🎉" badge in success state
+- **Referral link support** — `/r/:code` routes pass referral code to signup
+- **Live waitlist count** — `useLiveCount` hook with periodic polling + optimistic bump
+- **Count-up animation** — waitlist number animates on change
+- **Mobile form stacking** — email row stacks vertically on screens ≤520px
+- **RizzScoreCard redesign** — header/footer strips, improved share card PNG layout
+- **Demo personalization** — reply cards show "Ash's replies · in your voice"
+- **Smoother transitions** — `rzSlideIn`/`rzSlideInBack` classes for page transitions
+
 ## Environment variables
 
 ### Frontend (this repo — `.env`)
