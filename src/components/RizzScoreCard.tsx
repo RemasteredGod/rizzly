@@ -133,7 +133,7 @@ function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
 }
 
 async function renderCard(): Promise<Blob | null> {
-  const W = 1080, H = 1350;
+  const W = 1080, H = 1480;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
