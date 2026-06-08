@@ -65,11 +65,12 @@ function FreezeCompose() {
   );
 }
 
-interface FreezeScreenProps { onNext: () => void; }
-export function FreezeScreen({ onNext }: FreezeScreenProps) {
+interface FreezeScreenProps { onNext: () => void; onBack?: () => void; }
+export function FreezeScreen({ onNext, onBack }: FreezeScreenProps) {
   return (
     <Beat
       mood="dark"
+      onBack={onBack}
       pill={
         <span style={{
           fontFamily: FONT_UI, fontSize: 11.5, fontWeight: 800,

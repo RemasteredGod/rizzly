@@ -324,34 +324,47 @@ interface CanvasProps {
   pad?: number;
   mood?: 'light' | 'dark';
   style?: React.CSSProperties;
+  centered?: boolean;
 }
-export function Canvas({ children, pad = 22, mood = 'light', style = {} }: CanvasProps) {
+export function Canvas({ children, pad = 22, mood = 'light', style = {}, centered = false }: CanvasProps) {
   const dark = mood === 'dark';
   return (
-    <div style={{
-      minHeight: '100%', boxSizing: 'border-box',
+    <div className="rz-canvas" style={{
       background: dark ? RZ.darkGrad : RZ.bgGrad,
       color: dark ? RZ.darkText : RZ.text,
-      padding: `0 ${pad}px 40px`,
-      display: 'flex', flexDirection: 'column',
+      // honour pad on mobile; desktop override in CSS
+      '--rz-pad': `${pad}px`,
       ...style,
-    }}>{children}</div>
+    } as React.CSSProperties}>
+      {centered
+        ? <div className="rz-canvas-inner">{children}</div>
+        : children}
+    </div>
   );
 }
 
 // ── Top navigation bar ─────────────────────────────────────────
-interface TopBarProps { right?: React.ReactNode; mood?: 'light' | 'dark'; }
-export function TopBar({ right, mood = 'light' }: TopBarProps) {
+interface TopBarProps {
+  right?: React.ReactNode;
+  mood?: 'light' | 'dark';
+  onBack?: () => void;
+}
+export function TopBar({ right, mood = 'light', onBack }: TopBarProps) {
   const dark = mood === 'dark';
+  const col = dark ? RZ.darkText : RZ.text;
   return (
-    <div style={{
-      flexShrink: 0,
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      paddingTop: 56, paddingBottom: 12,
-    }}>
+    <div className="rz-topbar">
       <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+        {onBack && (
+          <button onClick={onBack} className="rz-back-btn" aria-label="Back">
+            <svg width="9" height="16" viewBox="0 0 9 16" fill="none">
+              <path d="M7.5 1.5L1.5 8l6 6.5" stroke={col} strokeWidth="2.4"
+                strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+        )}
         <BearMark size={28} face={dark ? RZ.darkBg : RZ.text} />
-        <Wordmark size={19} color={dark ? RZ.darkText : RZ.text} />
+        <Wordmark size={19} color={col} />
       </div>
       {right}
     </div>
@@ -368,35 +381,33 @@ interface BeatProps {
   cta: string;
   ctaSub?: string;
   onNext: () => void;
+  onBack?: () => void;
   progress?: { i: number; n: number };
 }
-export function Beat({ mood = 'light', pill, focal, line, sub, cta, ctaSub, onNext, progress }: BeatProps) {
+export function Beat({ mood = 'light', pill, focal, line, sub, cta, ctaSub, onNext, onBack, progress }: BeatProps) {
   const dark = mood === 'dark';
-  const lineColor = dark ? RZ.darkText : RZ.text;
-  const subColor  = dark ? RZ.darkMuted : RZ.muted;
+  const lineColor  = dark ? RZ.darkText  : RZ.text;
+  const subColor   = dark ? RZ.darkMuted : RZ.muted;
   const faintColor = dark ? RZ.darkFaint : RZ.faint;
   return (
     <Canvas mood={mood}>
-      <TopBar mood={mood} right={pill} />
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-        {focal && <div style={{ marginBottom: 26 }}>{focal}</div>}
-        <h1 style={{
-          margin: 0, fontFamily: FONT_DISPLAY, fontWeight: 800,
-          fontSize: 40, lineHeight: 1.0, letterSpacing: '-0.04em',
-          color: lineColor, textWrap: 'balance' as const,
-        }}>{line}</h1>
-        {sub && (
-          <p style={{ margin: '16px 0 0', fontSize: 16.5, lineHeight: 1.5, color: subColor,
-            fontFamily: FONT_UI, fontWeight: 500, maxWidth: 330 }}>{sub}</p>
-        )}
-      </div>
-      <div style={{ flexShrink: 0 }}>
-        <RPrimaryButton onClick={onNext}>{cta}</RPrimaryButton>
-        {ctaSub && (
-          <p style={{ margin: '10px 0 0', textAlign: 'center', fontFamily: FONT_UI,
-            fontSize: 12.5, fontWeight: 600, color: faintColor }}>{ctaSub}</p>
-        )}
-        {progress && <Progress {...progress} dark={dark} />}
+      <TopBar mood={mood} right={pill} onBack={onBack} />
+      <div className="rz-beat-body">
+        {focal && <div className="rz-beat-focal">{focal}</div>}
+        <div className="rz-beat-text">
+          <h1 className="rz-beat-headline" style={{ color: lineColor }}>{line}</h1>
+          {sub && (
+            <p className="rz-beat-sub" style={{ color: subColor }}>{sub}</p>
+          )}
+          <div style={{ marginTop: 28 }}>
+            <RPrimaryButton onClick={onNext}>{cta}</RPrimaryButton>
+            {ctaSub && (
+              <p style={{ margin: '10px 0 0', textAlign: 'center', fontFamily: FONT_UI,
+                fontSize: 12.5, fontWeight: 600, color: faintColor }}>{ctaSub}</p>
+            )}
+          </div>
+          {progress && <Progress {...progress} dark={dark} />}
+        </div>
       </div>
     </Canvas>
   );

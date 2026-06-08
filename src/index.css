@@ -438,6 +438,100 @@ section { padding: var(--pad-section) 0; }
   flex-shrink: 0;
 }
 
+/* ── Full-screen canvas ──────────────────────── */
+.rz-canvas {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--rz-pad, 22px) 48px;
+}
+/* Centered variant — info screens */
+.rz-canvas-inner {
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+@media (min-width: 860px) {
+  .rz-canvas { padding: 0 64px 60px; }
+}
+
+/* ── TopBar ──────────────────────────────────── */
+.rz-topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: max(22px, env(safe-area-inset-top, 0px));
+  padding-bottom: 14px;
+}
+@media (min-width: 860px) {
+  .rz-topbar { padding-top: 28px; }
+}
+
+/* Back button in TopBar */
+.rz-back-btn {
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 6px 8px 6px 0;
+  display: flex;
+  align-items: center;
+  opacity: 0.6;
+  transition: opacity .15s;
+}
+.rz-back-btn:hover { opacity: 1; }
+
+/* ── Story beat body ─────────────────────────── */
+.rz-beat-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  padding-bottom: 20px;
+}
+.rz-beat-focal { /* natural size on mobile */ }
+.rz-beat-text  { display: flex; flex-direction: column; }
+
+.rz-beat-headline {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: clamp(36px, 10vw, 52px);
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  margin: 0;
+  text-wrap: balance;
+}
+.rz-beat-sub {
+  margin: 14px 0 0;
+  font-size: clamp(15px, 2vw, 17px);
+  line-height: 1.52;
+  font-family: "Hanken Grotesk", sans-serif;
+  font-weight: 500;
+  max-width: 360px;
+}
+
+/* Desktop: 2-column beat layout */
+@media (min-width: 860px) {
+  .rz-beat-body {
+    flex-direction: row;
+    align-items: center;
+    gap: 80px;
+    max-width: 1080px;
+    margin: 0 auto;
+    width: 100%;
+    padding-bottom: 40px;
+  }
+  .rz-beat-focal { flex: 1.15; }
+  .rz-beat-text  { flex: 1; }
+  .rz-beat-headline { font-size: clamp(44px, 5vw, 68px); }
+  .rz-beat-sub  { max-width: 440px; font-size: 18px; }
+}
+
 /* ── Hero phone demo column ──────────────────── */
 .hero-chat-col {
   overflow: hidden;

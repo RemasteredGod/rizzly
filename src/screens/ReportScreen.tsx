@@ -83,12 +83,9 @@ export function ReportScreen({ onBack, onRestart }: ReportScreenProps) {
   const [shared, setShared] = useState(false);
 
   return (
-    <Canvas>
+    <Canvas centered>
       {/* header */}
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        paddingTop: 58, paddingBottom: 14,
-      }}>
+      <div className="rz-topbar">
         <button onClick={onBack} style={{
           cursor: 'pointer', background: RZ.surface, border: `1px solid ${RZ.line}`,
           width: 40, height: 40, borderRadius: 12,
