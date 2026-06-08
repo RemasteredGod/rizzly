@@ -1,12 +1,11 @@
 import { RZ, FONT_UI, Mark, BearMark, ChatBubble, Beat } from '../brand';
 
-interface AfterScreenProps { onNext: () => void; onBack?: () => void; }
+interface AfterScreenProps { onNext: () => void; }
 
-export function AfterScreen({ onNext, onBack }: AfterScreenProps) {
+export function AfterScreen({ onNext }: AfterScreenProps) {
   return (
     <Beat
       mood="light"
-      onBack={onBack}
       pill={
         <span style={{
           fontFamily: FONT_UI, fontSize: 11.5, fontWeight: 800,

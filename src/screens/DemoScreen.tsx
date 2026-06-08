@@ -27,8 +27,11 @@ export function DemoScreen({ onBack, onUnlock }: DemoScreenProps) {
   };
 
   return (
-    <Canvas centered>
-      <div className="rz-topbar">
+    <Canvas>
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        paddingTop: 58, paddingBottom: 14,
+      }}>
         <button onClick={onBack} style={{
           cursor: 'pointer', background: RZ.surface, border: `1px solid ${RZ.line}`,
           width: 40, height: 40, borderRadius: 12,

@@ -163,15 +163,14 @@ function BetaQuote() {
 }
 
 // ── Social proof row ───────────────────────────────────────────
-function SocialProof({ count }: { count: number | null }) {
-  const label = count != null ? `${count.toLocaleString()}+` : '4,000+';
+function SocialProof() {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4 }}>
       <AvatarStack ring={RZ.bg} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <StatStars rating={4.9} />
         <span style={{ fontFamily: FONT_UI, fontSize: 12.5, fontWeight: 700, color: RZ.muted }}>
-          <span style={{ color: RZ.text }}>{label}</span> already waiting · free, no card
+          <span style={{ color: RZ.text }}>4,000+</span> already waiting · free, no card
         </span>
       </div>
     </div>
@@ -184,17 +183,15 @@ interface WaitlistScreenProps {
   showCountdown: boolean;
   launchTarget: number;
   onJoin: (email: string) => void;
-  count?: number | null;
-  onBack?: () => void;
 }
-export function WaitlistScreen({ headline, showCountdown, launchTarget, onJoin, count = null, onBack }: WaitlistScreenProps) {
+export function WaitlistScreen({ headline, showCountdown, launchTarget, onJoin }: WaitlistScreenProps) {
   const words = headline.trim().split(' ');
   const last = words.pop();
   const head = words.join(' ');
 
   return (
-    <Canvas centered>
-      <TopBar right={<RPill>❤️‍🔥 early access</RPill>} onBack={onBack} />
+    <Canvas>
+      <TopBar right={<RPill>❤️‍🔥 early access</RPill>} />
 
       <div style={{ marginBottom: 8 }}>
         <Scribble size={22} style={{ transform: 'rotate(-2deg)', marginLeft: 2 }}>
@@ -233,7 +230,7 @@ export function WaitlistScreen({ headline, showCountdown, launchTarget, onJoin, 
 
       <EmailForm cta="Save my spot 🐻" onSubmit={onJoin} />
 
-      <div style={{ marginTop: 16 }}><SocialProof count={count} /></div>
+      <div style={{ marginTop: 16 }}><SocialProof /></div>
 
       {showCountdown && (
         <div style={{ marginTop: 24 }}>

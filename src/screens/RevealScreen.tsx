@@ -1,12 +1,11 @@
 import { RZ, hexA, Mark, BearMark, RPill, Beat } from '../brand';
 
-interface RevealScreenProps { onNext: () => void; onBack?: () => void; }
+interface RevealScreenProps { onNext: () => void; }
 
-export function RevealScreen({ onNext, onBack }: RevealScreenProps) {
+export function RevealScreen({ onNext }: RevealScreenProps) {
   return (
     <Beat
       mood="light"
-      onBack={onBack}
       pill={<RPill>❤️‍🔥 meet rizzly</RPill>}
       focal={
         <div style={{ display: 'flex', justifyContent: 'center' }}>

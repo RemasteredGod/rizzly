@@ -7,29 +7,16 @@ import {
 
 interface ConfirmedScreenProps {
   email: string;
-  position: number | null;
-  referralCode: string | null;
   onContinue: () => void;
 }
-export function ConfirmedScreen({ email, position, referralCode, onContinue }: ConfirmedScreenProps) {
+export function ConfirmedScreen({ email, onContinue }: ConfirmedScreenProps) {
+  const [pos] = useState(() => 4000 + Math.floor(Math.random() * 600));
   const [copied, setCopied] = useState(false);
 
-  const displayPos = position ?? (4000 + Math.floor(Math.random() * 600));
-  const refUrl = referralCode
-    ? `${window.location.origin}/r/${referralCode}`
-    : `${window.location.origin}`;
-
-  const copyLink = () => {
-    navigator.clipboard?.writeText(refUrl).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
-  };
-
   return (
-    <Canvas centered>
+    <Canvas>
       <TopBar />
-
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+      <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
         <Scribble size={24} color={RZ.spark} style={{ transform: 'rotate(-2deg)' }}>
           you're in! 🎉
         </Scribble>
@@ -51,7 +38,7 @@ export function ConfirmedScreen({ email, position, referralCode, onContinue }: C
         <h1 style={{
           margin: '18px 0 0', fontFamily: FONT_DISPLAY,
           fontWeight: 800, fontSize: 30, letterSpacing: '-0.035em',
-          lineHeight: 1.05,
+          lineHeight: 1.05, whiteSpace: 'nowrap',
         }}>
           You're on the list.
         </h1>
@@ -78,13 +65,8 @@ export function ConfirmedScreen({ email, position, referralCode, onContinue }: C
           fontSize: 46, color: RZ.accentDeep, lineHeight: 1, marginTop: 6,
           fontVariantNumeric: 'tabular-nums',
         }}>
-          #{fmt(displayPos)}
+          #{fmt(pos)}
         </div>
-        {position == null && (
-          <p style={{ margin: '6px 0 0', fontSize: 12, color: RZ.faint, fontFamily: FONT_UI }}>
-            Confirming your spot… check your email shortly.
-          </p>
-        )}
       </div>
 
       {/* referral nudge */}
@@ -106,17 +88,20 @@ export function ConfirmedScreen({ email, position, referralCode, onContinue }: C
             fontFamily: FONT_UI, fontSize: 13, fontWeight: 600,
             color: RZ.muted, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis',
           }}>
-            {refUrl}
+            rizzly.live/r/m4x9k
           </div>
-          <button onClick={copyLink} style={{
+          <button onClick={() => {
+            navigator.clipboard?.writeText('https://rizzly.live').catch(() => {});
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1600);
+          }} style={{
             cursor: 'pointer',
             background: copied ? hexA(RZ.good, 0.16) : RZ.accent,
             color: copied ? RZ.good : RZ.onAccent,
             border: 'none', borderRadius: 11, padding: '0 16px',
             fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 14,
             boxShadow: copied ? 'none' : `0 3px 0 ${RZ.shadow}`,
-            transition: 'all .15s',
-          }}>{copied ? 'Copied ✓' : 'Copy'}</button>
+          }}>{copied ? 'Copied' : 'Copy'}</button>
         </div>
       </div>
 
