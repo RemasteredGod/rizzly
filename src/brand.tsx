@@ -16,39 +16,39 @@ export function fmt(n: number): string {
   return n.toLocaleString('en-US');
 }
 
-// Warm candlelit blush-cream canvas; coral-rose accent (intimate dating, not generic-AI)
+// Warm candlelit cream canvas; golden-yellow accent
 export const RZ = {
-  bg:       '#fdf4ef',
-  bgGrad:   'radial-gradient(130% 100% at 50% -8%, #fffaf7 0%, #fdf4ef 46%, #f7e6dd 100%)',
+  bg:       '#fdf7ec',
+  bgGrad:   'radial-gradient(130% 100% at 50% -8%, #fffdf7 0%, #fdf7ec 46%, #f0e6cd 100%)',
   surface:  '#ffffff',
-  surface2: '#f7e7e0',   // incoming chat bubble — warm blush
-  line:     'rgba(44,24,32,0.12)',
-  lineSoft: 'rgba(44,24,32,0.07)',
-  text:     '#2c1820',   // deep warm wine-brown ink
-  muted:    '#7c5f66',
-  faint:    '#b09aa0',
-  onAccent: '#ffffff',
+  surface2: '#f4ecdb',   // incoming chat bubble — warm cream
+  line:     'rgba(31,27,22,0.10)',
+  lineSoft: 'rgba(31,27,22,0.07)',
+  text:     '#1f1b16',   // deep warm ink
+  muted:    '#6f6657',
+  faint:    '#a49a86',
+  onAccent: '#1f1b16',   // dark text on yellow
   good:     '#1f9d63',
-  spark:    '#ff8a5c',   // warm peach annotation color
-  // "Before" dark-wine mood (the left-on-read world)
-  darkBg:      '#1d0e14',
-  darkGrad:    'radial-gradient(125% 92% at 50% -10%, #2c141d 0%, #1d0e14 54%, #150a0f 100%)',
-  darkSurface: '#2c1822',
-  darkText:    '#f4e7eb',
-  darkMuted:   '#a98e96',
-  darkFaint:   '#6f5860',
-  darkLine:    'rgba(255,225,232,0.12)',
+  spark:    '#ff6b5e',   // warm coral annotation color
+  // "Before" dark mood
+  darkBg:      '#1a1610',
+  darkGrad:    'radial-gradient(125% 92% at 50% -10%, #26201a 0%, #1a1610 54%, #120e0a 100%)',
+  darkSurface: '#26201a',
+  darkText:    '#f4ede0',
+  darkMuted:   '#a09070',
+  darkFaint:   '#6f6050',
+  darkLine:    'rgba(255,240,200,0.12)',
   // accent family — set by rzSetAccent below
-  accent:       '#f24d6b',
-  accentDeep:   '#d8334f',
-  accentSoft:   hexA('#f24d6b', 0.14),
-  accentTint:   hexA('#f24d6b', 0.08),
-  accentBorder: hexA('#f24d6b', 0.32),
-  hi:           hexA('#f24d6b', 0.55),
-  shadow:       '#d8334f',
+  accent:       '#ffc233',
+  accentDeep:   '#e7a416',
+  accentSoft:   hexA('#ffc233', 0.14),
+  accentTint:   hexA('#ffc233', 0.08),
+  accentBorder: hexA('#ffc233', 0.32),
+  hi:           hexA('#ffc233', 0.55),
+  shadow:       '#e7a416',
 };
 
-export function rzSetAccent(hex: string, deep?: string) {
+export function rzSetAccent(hex: string, deep?: string, onAccent?: string) {
   const d = deep ?? hex;
   RZ.accent       = hex;
   RZ.accentDeep   = d;
@@ -57,6 +57,7 @@ export function rzSetAccent(hex: string, deep?: string) {
   RZ.accentBorder = hexA(hex, 0.32);
   RZ.hi           = hexA(hex, 0.55);
   RZ.shadow       = d;
+  if (onAccent) RZ.onAccent = onAccent;
 }
 
 // ── Geometric bear mark ────────────────────────────────────────

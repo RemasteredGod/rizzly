@@ -448,3 +448,17 @@ section { padding: var(--pad-section) 0; }
 @media (max-width: 767px) {
   :root { --pad-section: 52px; }
 }
+
+@media (max-width: 520px) {
+  .email-row {
+    flex-direction: column;
+    padding: 8px;
+    gap: 6px;
+  }
+  .email-row .btn-yellow {
+    width: 100%;
+  }
+  .email-input {
+    padding: 10px 10px;
+  }
+}
