@@ -5,19 +5,20 @@ export interface SignupResult {
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? '';
 
-export async function signupWaitlist(email: string): Promise<SignupResult> {
+export async function signupWaitlist(email: string, ref?: string): Promise<SignupResult> {
   if (!BASE) {
-    // Dev simulation — wire up VITE_API_URL for real submissions
     await new Promise(r => setTimeout(r, 950));
     return {
       position: 4000 + Math.floor(Math.random() * 800),
       referralCode: Math.random().toString(36).slice(2, 8),
     };
   }
+  const body: Record<string, string> = { email };
+  if (ref) body.ref = ref;
   const res = await fetch(`${BASE}/api/waitlist`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email }),
+    body: JSON.stringify(body),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({})) as { message?: string };

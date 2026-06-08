@@ -11,12 +11,12 @@ export type WaitlistStatus =
 export function useWaitlist() {
   const [ws, setWs] = useState<WaitlistStatus>({ status: 'idle' });
 
-  const submit = async (email: string) => {
+  const submit = async (email: string, ref?: string) => {
     if (ws.status === 'loading') return;
     setWs({ status: 'loading' });
     track('email_submit_attempt');
     try {
-      const result = await signupWaitlist(email);
+      const result = await signupWaitlist(email, ref);
       setWs({ status: 'success', email, ...result });
       track('email_submit_success', { position: result.position });
     } catch (err) {

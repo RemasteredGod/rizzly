@@ -438,6 +438,12 @@ section { padding: var(--pad-section) 0; }
   flex-shrink: 0;
 }
 
+/* ── Hero phone demo column ──────────────────── */
+.hero-chat-col {
+  overflow: hidden;
+  align-self: flex-start;
+}
+
 /* ── Responsive ──────────────────────────────── */
 @media (max-width: 767px) {
   :root { --pad-section: 52px; }

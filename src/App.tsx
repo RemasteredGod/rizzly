@@ -1,79 +1,66 @@
 import './analytics';
 import { useRef, useState, useEffect } from 'react';
 import { useWaitlist } from './hooks/useWaitlist';
-import { RZ } from './brand';
-import { IOSDevice } from './IOSFrame';
-import { BeforeScreen } from './screens/BeforeScreen';
-import { FreezeScreen } from './screens/FreezeScreen';
-import { RevealScreen } from './screens/RevealScreen';
-import { AfterScreen } from './screens/AfterScreen';
-import { WaitlistScreen } from './screens/WaitlistScreen';
-import { ConfirmedScreen } from './screens/ConfirmedScreen';
-import { DemoScreen } from './screens/DemoScreen';
-import { ReportScreen } from './screens/ReportScreen';
+import { useLiveCount } from './hooks/useLiveCount';
+import { Nav } from './components/Nav';
+import { Hero } from './components/Hero';
+import { DemoSection } from './components/DemoSection';
+import { Features } from './components/Features';
+import { Proof } from './components/Proof';
+import { FAQ } from './components/FAQ';
+import { FinalCTA } from './components/FinalCTA';
+import { Footer } from './components/Footer';
+import { track } from './analytics';
 
-const BEATS = ['Before', 'Freeze', 'Reveal', 'After', 'Join', 'In', 'Try', 'Report'];
-const DARK_BEATS = new Set([0, 1]);
-const LAUNCH_TARGET = new Date('2026-09-01T00:00:00Z').getTime();
+function getRefFromUrl(): string | undefined {
+  const parts = window.location.pathname.split('/');
+  if (parts[1] === 'r' && parts[2]) return parts[2];
+  return undefined;
+}
 
 export default function App() {
-  const { submit } = useWaitlist();
-  const [idx, setIdx] = useState(0);
-  const [dir, setDir] = useState(1);
-  const [email, setEmail] = useState('');
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const ref = getRefFromUrl();
+  const { ws, submit } = useWaitlist();
+  const count = useLiveCount();
+  const formRef = useRef<HTMLDivElement | null>(null);
+  const [barVisible, setBarVisible] = useState(false);
 
-  useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
-  }, [idx]);
-
-  const go = (n: number, d = 1) => { setDir(d); setIdx(n); };
-
-  const handleJoin = async (e: string) => {
-    setEmail(e);
-    try { await submit(e); } catch { /* non-blocking */ }
-    go(5);
+  const scrollToForm = () => {
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    track('cta_scroll_to_form');
   };
 
-  const dark = DARK_BEATS.has(idx);
+  const handleSubmit = (email: string) => submit(email, ref);
 
-  let screen: React.ReactNode;
-  if      (idx === 0) screen = <BeforeScreen onNext={() => go(1)} />;
-  else if (idx === 1) screen = <FreezeScreen onNext={() => go(2)} />;
-  else if (idx === 2) screen = <RevealScreen onNext={() => go(3)} />;
-  else if (idx === 3) screen = <AfterScreen  onNext={() => go(4)} />;
-  else if (idx === 4) screen = <WaitlistScreen headline="Never freeze again." showCountdown launchTarget={LAUNCH_TARGET} onJoin={handleJoin} />;
-  else if (idx === 5) screen = <ConfirmedScreen email={email} onContinue={() => go(6)} />;
-  else if (idx === 6) screen = <DemoScreen onBack={() => go(5, -1)} onUnlock={() => go(7)} />;
-  else                screen = <ReportScreen onBack={() => go(6, -1)} onRestart={() => go(0, -1)} />;
+  useEffect(() => {
+    const el = document.getElementById('signup');
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setBarVisible(!entry.isIntersecting),
+      { threshold: 0.1 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   return (
-    <div className="rz-stage">
-      <div className="rz-phone">
-        <IOSDevice dark={dark}>
-          <div
-            ref={scrollRef}
-            key={idx}
-            className={dir === 1 ? 'rz-enter' : 'rz-enter-back'}
-            style={{ height: '100%', overflowY: 'auto', background: dark ? RZ.darkBg : RZ.bg }}
-          >
-            {screen}
-          </div>
-        </IOSDevice>
-      </div>
+    <>
+      <Nav count={count} onCTA={scrollToForm} />
+      <Hero ws={ws} onSubmit={handleSubmit} formRef={formRef} count={count} />
+      <DemoSection />
+      <Features />
+      <Proof />
+      <FAQ />
+      <FinalCTA ws={ws} onSubmit={handleSubmit} />
+      <Footer />
 
-      <div className="rz-jump">
-        {BEATS.map((lbl, i) => (
-          <button
-            key={lbl}
-            onClick={() => go(i, i >= idx ? 1 : -1)}
-            className={`rz-jump-btn${i === idx ? ' on' : ''}`}
-          >
-            <span className="rz-jump-dot" />
-            {lbl}
+      {ws.status !== 'success' && (
+        <div className={`sticky-bar${barVisible ? ' show' : ''}`}>
+          <button className="btn-yellow full lg" onClick={scrollToForm}>
+            Join the waitlist 🐻
           </button>
-        ))}
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 }

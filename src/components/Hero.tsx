@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
   RZ, FONT_DISPLAY, FONT_UI,
-  BearMark, Mark, Scribble, MarkerArrow, AvatarStack, StatStars,
+  Mark, Scribble, MarkerArrow, AvatarStack, StatStars,
 } from '../brand';
 import { SignupForm } from './SignupForm';
+import { PhoneDemo } from './PhoneDemo';
 import type { WaitlistStatus } from '../hooks/useWaitlist';
 
 const LAUNCH_TARGET = new Date('2026-06-21T17:00:00').getTime();
@@ -108,36 +109,9 @@ export function Hero({ ws, onSubmit, formRef, count }: HeroProps) {
             <Countdown />
           </div>
 
-          {/* ── Right col: chat preview (desktop only) ─── */}
+          {/* ── Right col: live phone demo (desktop only) ─── */}
           <div style={{ display: 'none' }} className="hero-chat-col">
-            <div style={{ position: 'relative' }}>
-              <div className="chat-card">
-                <div className="chat-card-hd">HER · 11:48 PM</div>
-                <div className="chat-col" style={{ paddingBottom: 6 }}>
-                  <div className="bubble them">
-                    lol you're trouble aren't you 😏 so what's your story
-                  </div>
-                </div>
-
-                {/* Rizzly suggests — at the bottom, distinct from her text */}
-                <div style={{ padding: '0 16px 16px' }}>
-                  <div className="chat-divider">
-                    <BearMark size={16} />
-                    <span>Rizzly suggests</span>
-                    <div className="chat-divider-line" />
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {[
-                      "Trouble's a strong word. Dinner Thursday?",
-                      "Bold of you to assume I'm not trouble too ☕",
-                      "Okay that actually made me laugh. Friday?",
-                    ].map((r, i) => (
-                      <div key={i} className="suggest-chip">{r}</div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+            <PhoneDemo />
           </div>
         </div>
       </div>

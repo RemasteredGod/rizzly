@@ -5,25 +5,17 @@
     <link rel="icon" type="image/png" href="/rizzly-bear.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Rizzly — Never get left on read again.</title>
+    <meta name="description" content="Rizzly is your AI texting wingman — turn any screenshot into three perfect replies that sound just like you, in seconds. Join the waitlist." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      // Scale the phone frame so it fits short viewports
-      function fitPhone() {
-        var el = document.querySelector('.rz-phone');
-        if (!el) return;
-        var avail = window.innerHeight - 56;
-        var s = Math.min(1, avail / (874 + 70));
-        el.style.transform = 'scale(' + s + ')';
-      }
-      window.addEventListener('resize', fitPhone);
-      var _fit = setInterval(fitPhone, 200);
-      setTimeout(function() { clearInterval(_fit); }, 4000);
-    </script>
   </body>
 </html>
